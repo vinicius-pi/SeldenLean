@@ -167,6 +167,7 @@ def enemyCount (L : List (Ix Γ)) (i : Ix Γ) := (foes Γ L i).length
 def quota (k : Nat) (i : Ix Γ) :=
   min (classCount Γ (ids Γ) i) (k + 1 - strictCount Γ i)
 
+omit [DecidableEq α] in
 private theorem flat_iff (L A : List (Ix Γ)) (X : Scenario α) (s : Side) :
     Required (restrictBase Γ L A) X s ↔
     ∃ i ∈ L, i ∉ A ∧ Supports (Γ.get i) X s := by
@@ -177,6 +178,7 @@ private theorem flat_iff (L A : List (Ix Γ)) (X : Scenario α) (s : Side) :
   · rintro ⟨i,hi,ha,h⟩
     exact ⟨_,List.mem_map.mpr ⟨i,(mem_pick Γ).mpr ⟨hi,ha⟩,rfl⟩,h⟩
 
+omit [DecidableEq α] in
 private theorem outside {l A : List (Ix Γ)} (hl : l.Nodup) (hlt : A.length < l.length) :
     ∃ j ∈ l, j ∉ A := by
   apply Decidable.byContradiction
@@ -238,6 +240,7 @@ private theorem para_iff (L A : List (Ix Γ)) (X : Scenario α) (s : Side) :
     obtain ⟨hL,hA⟩ := (mem_pick Γ).mp hj
     exact hA (hf ((mem_pick Γ).mpr ⟨hL,he⟩))
 
+omit [DecidableEq α] in
 private theorem strictLen {l r : List (Ix Γ)} (hr : r.Nodup) (h : r ⊆ l)
     {i : Ix Γ} (hi : i ∈ l) (hn : i ∉ r) : r.length < l.length :=
   subsetLen (List.nodup_cons.mpr ⟨hn,hr⟩)
@@ -418,7 +421,7 @@ private theorem eqClass {i j : Ix Γ} (h : SameCone Γ i j) (L : List (Ix Γ)) :
   unfold cls pick
   apply List.filter_congr
   intro a _
-  simp only [decide_eq_decide, he a]
+  simp only [he a]
 
 private theorem quota_eq (k : Nat) {i j : Ix Γ} (h : SameCone Γ i j) :
     quota Γ k i = quota Γ k j := by
@@ -429,7 +432,7 @@ private theorem quota_eq (k : Nat) {i j : Ix Γ} (h : SameCone Γ i j) :
     unfold strict pick
     apply List.filter_congr
     intro a _
-    simp only [decide_eq_decide, he a]
+    simp only [he a]
   unfold quota classCount strictCount
   rw [eqClass Γ h,hs]
 
@@ -552,6 +555,7 @@ def MaxEligible (i : Ix Γ) := Eligible Γ i ∧
 
 instance (i : Ix Γ) : Decidable (MaxEligible Γ i) := by unfold MaxEligible; infer_instance
 
+omit [DecidableEq α] in
 private theorem down {j i : Ix Γ} (d : Dominates Γ j i) (h : Eligible Γ j) :
     Eligible Γ i := fun a ha he => h a ha (enemy_mono_of_dominates Γ d he)
 

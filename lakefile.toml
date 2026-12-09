@@ -8,3 +8,7 @@ name = "PrecedentLean"
 [[lean_lib]]
 name = "PrecedentLeanTest"
 globs = ["PrecedentLeanTest.+"]
+
+[[lean_lib]]
+name = "Blueprint"
+roots = ["Blueprint.Inventory"]

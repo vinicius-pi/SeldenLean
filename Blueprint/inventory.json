@@ -1,0 +1,938 @@
+[
+  {
+    "id": "T1a",
+    "declaration": "PrecedentLean.required_iff_empty_differences",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (Γ : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side), PrecedentLean.Required Γ X s ↔ ∃ c, c ∈ Γ ∧ c.outcome = s ∧ PrecedentLean.relevantDifferences c X = []",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "T1b",
+    "declaration": "PrecedentLean.required_iff_reasonForced",
+    "signature": "∀ {α : Type} [DecidableEq α] (Γ : PrecedentLean.CaseBase α), PrecedentLean.Consistent Γ → ∀ (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side), X.forSide s.flip ≠ [] → (PrecedentLean.Required Γ X s ↔ PrecedentLean.ReasonForced Γ X s)",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "T2a",
+    "declaration": "PrecedentLean.Dimensions.naive_reason_collapses_to_result",
+    "signature": "∀ {α : Type} [inst : PrecedentLean.Dimensions.FiniteDim α], PrecedentLean.Dimensions.FiniteDim.allDims ≠ [] → ∀ (Γ : List (PrecedentLean.Dimensions.NaiveDimCase α)), PrecedentLean.Dimensions.NaiveDimConsistent Γ → ∀ (X : PrecedentLean.Dimensions.DimScenario α) (s : PrecedentLean.Side), PrecedentLean.Dimensions.NaiveDimForced Γ X s ↔ PrecedentLean.Dimensions.DimResultForced Γ X s",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "T2b",
+    "declaration": "PrecedentLean.Dimensions.prakken_embeds_in_modDim",
+    "signature": "∀ {α : Type} (Γ : List (PrecedentLean.Dimensions.PrakkenDimCase α)) (X : PrecedentLean.Dimensions.DimScenario α) (s : PrecedentLean.Side), PrecedentLean.Dimensions.PrakkenDimForced Γ X s ↔ PrecedentLean.Dimensions.ModDimRequired (List.map PrecedentLean.Dimensions.PrakkenDimCase.toModDim Γ) X s",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "H1",
+    "declaration": "PrecedentLean.Hierarchy.overrule_preserves_consistency",
+    "signature": "∀ {γ : Type} {Conflict : γ → γ → Prop}, (∀ (a b : γ), Conflict a b → Conflict b a) → (∀ (a : γ), ¬Conflict a a) → ∀ {H : PrecedentLean.Hierarchy.Docket γ} {cNew : PrecedentLean.Hierarchy.ReportedCase γ}, PrecedentLean.Hierarchy.HierarchicalConsistent Conflict H → PrecedentLean.Hierarchy.ValidOverrulingActs H cNew → (∀ (c : PrecedentLean.Hierarchy.ReportedCase γ), c ∈ PrecedentLean.Hierarchy.activeCases H → Conflict cNew.payload c.payload → PrecedentLean.Hierarchy.OverrulesValidly cNew c) → PrecedentLean.Hierarchy.HierarchicalConsistent Conflict (cNew :: H)",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "T3a",
+    "declaration": "PrecedentLean.Intermediate.propagateForced_sound",
+    "signature": "∀ {δ ι : Type} [inst : DecidableEq δ] [inst_1 : DecidableEq ι] [inst_2 : PrecedentLean.Intermediate.FiniteConcept ι] {h : PrecedentLean.Intermediate.ConceptHierarchy δ ι} (Γ : List (PrecedentLean.Intermediate.StepCase h)) (X : PrecedentLean.Dimensions.DimScenario δ) (q : ι) (s : PrecedentLean.Side), PrecedentLean.Intermediate.propagateForced Γ X q = some s → PrecedentLean.Intermediate.HForced Γ X q s",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "T3a-En",
+    "declaration": "PrecedentLean.Intermediate.enabled_conservative_extension",
+    "signature": "∀ {δ ι : Type} [inst : DecidableEq δ] [inst_1 : DecidableEq ι] (h : PrecedentLean.Intermediate.EnabledHierarchy δ ι), (∀ (q : ι) (d : δ), h.dimEnablers q d = []) → (∀ (q c : ι), h.edgeEnablers q c = []) → ∀ (Γ : List (PrecedentLean.Intermediate.StepCase h.toConceptHierarchy)) (X : PrecedentLean.Dimensions.DimScenario δ) (q : ι) (s : PrecedentLean.Side), PrecedentLean.Intermediate.EnabledHForced h Γ X q s ↔ PrecedentLean.Intermediate.HForced Γ X q s",
+    "axioms": []
+  },
+  {
+    "id": "T3a-EnP",
+    "declaration": "PrecedentLean.Intermediate.propagateEnabledForced_sound",
+    "signature": "∀ {δ ι : Type} [inst : DecidableEq δ] [inst_1 : DecidableEq ι] [inst_2 : PrecedentLean.Intermediate.FiniteConcept ι] (h : PrecedentLean.Intermediate.EnabledHierarchy δ ι) (Γ : List (PrecedentLean.Intermediate.StepCase h.toConceptHierarchy)) (X : PrecedentLean.Dimensions.DimScenario δ) (q : ι) (s : PrecedentLean.Side), PrecedentLean.Intermediate.propagateEnabledForced h Γ X q = some s → PrecedentLean.Intermediate.EnabledHForced h Γ X q s",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "T3b-Ext",
+    "declaration": "PrecedentLean.DHRM.dhrm_extension_exists",
+    "signature": "∀ {δ : Type} [inst : PrecedentLean.Dimensions.FiniteDim δ] {h : PrecedentLean.DHRM.DHRMHierarchy δ} (Γ : List (PrecedentLean.DHRM.DHRMCase h)), PrecedentLean.DHRM.DHRMConsistent h Γ → ∀ (X : PrecedentLean.Dimensions.DimScenario δ), ∃ c, PrecedentLean.DHRM.DHRMPermissible Γ X c",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "T3b-NE",
+    "declaration": "PrecedentLean.DHRM.dhrm_non_explosion",
+    "signature": "∀ {δ : Type} [inst : PrecedentLean.Dimensions.FiniteDim δ] {h : PrecedentLean.DHRM.DHRMHierarchy δ} (Γ : List (PrecedentLean.DHRM.DHRMCase h)), PrecedentLean.DHRM.DHRMConsistent h Γ → ∀ (X : PrecedentLean.Dimensions.DimScenario δ), ¬(PrecedentLean.DHRM.DHRMForced Γ X PrecedentLean.Side.plaintiff ∧ PrecedentLean.DHRM.DHRMForced Γ X PrecedentLean.Side.defendant)",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "T3b-Prop",
+    "declaration": "PrecedentLean.DHRM.dhrm_propagate_sound",
+    "signature": "∀ {δ : Type} [inst : PrecedentLean.Dimensions.FiniteDim δ] {h : PrecedentLean.DHRM.DHRMHierarchy δ} (Γ : List (PrecedentLean.DHRM.DHRMCase h)) (X : PrecedentLean.Dimensions.DimScenario δ) (c : PrecedentLean.DHRM.DHRMCase h), PrecedentLean.DHRM.DHRMPermissible Γ X c → ∀ (d : δ), (PrecedentLean.DHRM.dhrmPropagate Γ X d).contains (c.vals d)",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "T3b-Frc",
+    "declaration": "PrecedentLean.DHRM.dhrm_propagateForced_sound",
+    "signature": "∀ {δ : Type} [inst : PrecedentLean.Dimensions.FiniteDim δ] {h : PrecedentLean.DHRM.DHRMHierarchy δ} (Γ : List (PrecedentLean.DHRM.DHRMCase h)) (X : PrecedentLean.Dimensions.DimScenario δ) (s : PrecedentLean.Side), PrecedentLean.DHRM.dhrmPropagateForced Γ X = some s → PrecedentLean.DHRM.DHRMForced Γ X s",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "T3b-Flat",
+    "declaration": "PrecedentLean.DHRM.dhrm_flat_iff_result_forced",
+    "signature": "∀ {δ : Type} [inst : PrecedentLean.Dimensions.FiniteDim δ] {h : PrecedentLean.DHRM.DHRMHierarchy δ}, (∀ (d : δ), d ∈ h.children h.root → h.children d = []) → ∀ (Γ : List (PrecedentLean.DHRM.DHRMCase h)), PrecedentLean.DHRM.DHRMConsistent h Γ → ∀ (X : PrecedentLean.Dimensions.DimScenario δ) (s : PrecedentLean.Side), PrecedentLean.DHRM.DHRMForced Γ X s ↔ ∃ c, c ∈ Γ ∧ c.outcome = s ∧ ∀ (d : δ), d ∈ h.children h.root → PrecedentLean.Dimensions.leForSide s (c.vals d) (X d)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "T4",
+    "declaration": "PrecedentLean.unrestricted_reinterp_collapses_to_result",
+    "signature": "∀ {α : Type} [DecidableEq α] (Γ : PrecedentLean.CaseBase α), PrecedentLean.Consistent Γ → ∀ (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side), PrecedentLean.ForcedUnderUnrestrictedReinterp Γ X s ↔ PrecedentLean.ResultForced Γ X s",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "T5a",
+    "declaration": "PrecedentLean.paraForced_conservative_extension",
+    "signature": "∀ {α : Type} [DecidableEq α] (Γ : PrecedentLean.CaseBase α), PrecedentLean.Consistent Γ → ∀ (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side), PrecedentLean.ParaForced Γ X s ↔ PrecedentLean.Required Γ X s",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "T5b",
+    "declaration": "PrecedentLean.paraForced_non_explosion",
+    "signature": "PrecedentLean.Inconsistent PrecedentLean.paraInconsistentBase ∧ ¬(PrecedentLean.ParaForced PrecedentLean.paraInconsistentBase PrecedentLean.paraUnrelatedScenario PrecedentLean.Side.plaintiff ∧ PrecedentLean.ParaForced PrecedentLean.paraInconsistentBase PrecedentLean.paraUnrelatedScenario PrecedentLean.Side.defendant) ∧ PrecedentLean.ParaForced PrecedentLean.paraInconsistentBase PrecedentLean.paraUnrelatedScenario PrecedentLean.Side.plaintiff",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "FB-Con",
+    "declaration": "PrecedentLean.FastBitBase.fastIsConsistent_iff_consistent",
+    "signature": "∀ {α : Type} [inst : PrecedentLean.FastBitBase.BitIndex α] (Γ : PrecedentLean.CaseBase α), PrecedentLean.FastBitBase.fastIsConsistent (List.map PrecedentLean.FastBitBase.encodeCase Γ) = true ↔ PrecedentLean.Consistent Γ",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "FB-Perm",
+    "declaration": "PrecedentLean.FastBitBase.fastPermissible_iff_permissible",
+    "signature": "∀ {α : Type} [inst : PrecedentLean.FastBitBase.BitIndex α] (Γ : PrecedentLean.CaseBase α) (c_new : PrecedentLean.Case α), PrecedentLean.FastBitBase.fastPermissible (List.map PrecedentLean.FastBitBase.encodeCase Γ) (PrecedentLean.FastBitBase.encodeCase c_new) = true ↔ PrecedentLean.Permissible Γ c_new",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "FB-Req",
+    "declaration": "PrecedentLean.FastBitBase.fastRequired_iff_required",
+    "signature": "∀ {α : Type} [inst : PrecedentLean.FastBitBase.BitIndex α] (Γ : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side), PrecedentLean.FastBitBase.fastRequired (List.map PrecedentLean.FastBitBase.encodeCase Γ) (PrecedentLean.FastBitBase.encodeScenario X) s = true ↔ PrecedentLean.Required Γ X s",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "FB-Dist",
+    "declaration": "PrecedentLean.FastBitBase.fastDistinguishing_spec",
+    "signature": "∀ {α : Type} [inst : PrecedentLean.FastBitBase.BitIndex α] (c : PrecedentLean.Case α) (X : PrecedentLean.Scenario α) (i : Fin 64), PrecedentLean.FastBitBase.hasBit (PrecedentLean.FastBitBase.fastDistinguishing (PrecedentLean.FastBitBase.encodeCase c) (PrecedentLean.FastBitBase.encodeScenario X)) i = true ↔ ∃ f, f ∈ PrecedentLean.distinguishingFactors c X ∧ PrecedentLean.FastBitBase.BitIndex.toFin f.id = i",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-Surv",
+    "declaration": "PrecedentLean.Projection.project_survives_iff",
+    "signature": "∀ {α : Type} (P : α → Bool) (c : PrecedentLean.Case α), PrecedentLean.Projection.Survives P c ↔ ∃ f, f ∈ c.ratio ∧ P f.id = true",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "P-Scen",
+    "declaration": "PrecedentLean.Projection.mem_projectScenario_iff",
+    "signature": "∀ {α : Type} (P : α → Bool) (X : PrecedentLean.Scenario α) (f : PrecedentLean.Factor α), f ∈ PrecedentLean.Projection.projectScenario P X ↔ f ∈ X ∧ P f.id = true",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "P-ThmB",
+    "declaration": "PrecedentLean.Projection.project_supports_iff_blockers_subset",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (P : α → Bool) (c : PrecedentLean.Case α) (X : PrecedentLean.Scenario α) (hSurv : PrecedentLean.Projection.Survives P c), PrecedentLean.Supports (PrecedentLean.Projection.projectCase P c hSurv) (PrecedentLean.Projection.projectScenario P X) c.outcome ↔ ∀ (f : PrecedentLean.Factor α), f ∈ PrecedentLean.relevantDifferences c X → P f.id = false",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "P-Conf",
+    "declaration": "PrecedentLean.Projection.project_conflict_iff_blockers_subset",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (P : α → Bool) (c₁ c₂ : PrecedentLean.Case α) (h₁ : PrecedentLean.Projection.Survives P c₁) (h₂ : PrecedentLean.Projection.Survives P c₂), PrecedentLean.PairwiseConflict (PrecedentLean.Projection.projectCase P c₁ h₁) (PrecedentLean.Projection.projectCase P c₂ h₂) ↔ c₁.outcome = c₂.outcome.flip ∧ ∀ (f : PrecedentLean.Factor α), f ∈ PrecedentLean.Projection.conflictBlockers c₁ c₂ → P f.id = false",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "P-ThmA",
+    "declaration": "PrecedentLean.Projection.project_conflict_requires_mixed_polarity",
+    "signature": "∀ {α : Type} (P : α → Bool) (c₁ c₂ : PrecedentLean.Case α) (h₁ : PrecedentLean.Projection.Survives P c₁) (h₂ : PrecedentLean.Projection.Survives P c₂), PrecedentLean.PairwiseConflict (PrecedentLean.Projection.projectCase P c₁ h₁) (PrecedentLean.Projection.projectCase P c₂ h₂) → (∃ f, f ∈ c₁.facts ∧ f.side = c₁.outcome ∧ f ∈ c₂.facts ∧ P f.id = true) ∧ (∃ g, g ∈ c₂.facts ∧ g.side = c₂.outcome ∧ g ∈ c₁.facts ∧ P g.id = true) ∧ ¬PrecedentLean.Projection.PolarDisjoint c₁ c₂",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "P-CorA1",
+    "declaration": "PrecedentLean.Projection.singleton_ratios_projection_consistent",
+    "signature": "∀ {α : Type} [DecidableEq α] (P : α → Bool) (Γ : PrecedentLean.CaseBase α), (∀ (c : PrecedentLean.Case α), c ∈ Γ → ∀ (f : PrecedentLean.Factor α), f ∈ c.facts → f.side = c.outcome) → PrecedentLean.Consistent (PrecedentLean.Projection.projectCaseBase P Γ)",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-ThmN",
+    "declaration": "PrecedentLean.Projection.project_conflict_exists_iff_shared_opposing_ratios",
+    "signature": "∀ {α : Type} (c₁ c₂ : PrecedentLean.Case α), c₁.outcome = c₂.outcome.flip → ((∃ c₁' c₂', c₁'.facts = c₁.facts ∧ c₁'.outcome = c₁.outcome ∧ c₂'.facts = c₂.facts ∧ c₂'.outcome = c₂.outcome ∧ PrecedentLean.PairwiseConflict c₁' c₂') ↔ ¬PrecedentLean.Projection.PolarDisjoint c₁ c₂)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-Opp",
+    "declaration": "PrecedentLean.Projection.opposing_support_implies_pairwise_conflict",
+    "signature": "∀ {α : Type} (c₁ c₂ : PrecedentLean.Case α), c₁.outcome = c₂.outcome.flip → PrecedentLean.Supports c₁ c₂.facts c₁.outcome → PrecedentLean.Supports c₂ c₁.facts c₂.outcome → PrecedentLean.PairwiseConflict c₁ c₂",
+    "axioms": []
+  },
+  {
+    "id": "P-ThmD",
+    "declaration": "PrecedentLean.Projection.singleton_support_gain_strict_order",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (P : α → Bool) (c₁ c₂ : PrecedentLean.Case α) (h₁ : PrecedentLean.Projection.Survives P c₁), PrecedentLean.Projection.GainEdge P c₁ c₂ h₁ → ∀ (score : PrecedentLean.Case α → Int), (∀ (u v : PrecedentLean.Case α), PrecedentLean.Projection.OrientedGainEdge P u v → score u < score v) → PrecedentLean.relevantDifferences c₁ c₂.facts ≠ [] ∧ (∀ (f : PrecedentLean.Factor α), f ∈ PrecedentLean.relevantDifferences c₁ c₂.facts → P f.id = false) ∧ (c₁.outcome = PrecedentLean.Side.plaintiff → score c₂ < score c₁) ∧ (c₁.outcome = PrecedentLean.Side.defendant → score c₁ < score c₂)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-CorD1",
+    "declaration": "PrecedentLean.Projection.same_outcome_gain_excludes_verdict_score",
+    "signature": "∀ {α : Type} (P : α → Bool) (c₁ c₂ : PrecedentLean.Case α) (h₁ : PrecedentLean.Projection.Survives P c₁), c₁.outcome = c₂.outcome → PrecedentLean.Projection.GainEdge P c₁ c₂ h₁ → ∀ (score : PrecedentLean.Case α → Int), (∀ (a b : PrecedentLean.Case α), a.outcome = b.outcome → score a = score b) → ¬∀ (u v : PrecedentLean.Case α), PrecedentLean.Projection.OrientedGainEdge P u v → score u < score v",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-CGain",
+    "declaration": "PrecedentLean.Projection.singleton_conflict_gain_strict_order",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (P : α → Bool) (a : α), (∀ (x : α), P x = false → x = a) → ∀ (c₁ c₂ : PrecedentLean.Case α) (h₁ : PrecedentLean.Projection.Survives P c₁) (h₂ : PrecedentLean.Projection.Survives P c₂), ¬PrecedentLean.PairwiseConflict c₁ c₂ → PrecedentLean.PairwiseConflict (PrecedentLean.Projection.projectCase P c₁ h₁) (PrecedentLean.Projection.projectCase P c₂ h₂) → PrecedentLean.Projection.ExclusiveAt c₁.facts a → PrecedentLean.Projection.ExclusiveAt c₂.facts a → PrecedentLean.Projection.conflictBlockers c₁ c₂ ≠ [] ∧ (∀ (f : PrecedentLean.Factor α), f ∈ PrecedentLean.Projection.conflictBlockers c₁ c₂ → P f.id = false ∧ f.id = a) ∧ (c₁.outcome = PrecedentLean.Side.plaintiff → PrecedentLean.Projection.factorLevel c₂.facts a < PrecedentLean.Projection.factorLevel c₁.facts a) ∧ (c₁.outcome = PrecedentLean.Side.defendant → PrecedentLean.Projection.factorLevel c₁.facts a < PrecedentLean.Projection.factorLevel c₂.facts a)",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-SLevel",
+    "declaration": "PrecedentLean.Projection.singleton_support_gain_level_order",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (P : α → Bool) (a : α), (∀ (x : α), P x = false → x = a) → ∀ (c₁ c₂ : PrecedentLean.Case α) (h₁ : PrecedentLean.Projection.Survives P c₁), PrecedentLean.Projection.GainEdge P c₁ c₂ h₁ → PrecedentLean.Projection.ExclusiveAt c₁.facts a → PrecedentLean.Projection.ExclusiveAt c₂.facts a → PrecedentLean.relevantDifferences c₁ c₂.facts ≠ [] ∧ (∀ (f : PrecedentLean.Factor α), f ∈ PrecedentLean.relevantDifferences c₁ c₂.facts → P f.id = false ∧ f.id = a) ∧ (c₁.outcome = PrecedentLean.Side.plaintiff → PrecedentLean.Projection.factorLevel c₂.facts a < PrecedentLean.Projection.factorLevel c₁.facts a) ∧ (c₁.outcome = PrecedentLean.Side.defendant → PrecedentLean.Projection.factorLevel c₁.facts a < PrecedentLean.Projection.factorLevel c₂.facts a)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-Reint",
+    "declaration": "PrecedentLean.Projection.restrictive_ratio_enlargement_strict_order",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (c c' c₂ : PrecedentLean.Case α), PrecedentLean.RestrictiveReinterpretation c c' → PrecedentLean.Supports c c₂.facts c.outcome → ¬PrecedentLean.Supports c' c₂.facts c'.outcome → ∀ (P : α → Bool) (hSurv' : PrecedentLean.Projection.Survives P c'), PrecedentLean.Supports (PrecedentLean.Projection.projectCase P c' hSurv') (PrecedentLean.Projection.projectScenario P c₂.facts) c'.outcome → ∀ (score : PrecedentLean.Case α → Int), (∀ (u v : PrecedentLean.Case α), PrecedentLean.Projection.OrientedGainEdge P u v → score u < score v) → PrecedentLean.relevantDifferences c c₂.facts = [] ∧ PrecedentLean.relevantDifferences c' c₂.facts ≠ [] ∧ (c'.outcome = PrecedentLean.Side.plaintiff → score c₂ < score c') ∧ (c'.outcome = PrecedentLean.Side.defendant → score c' < score c₂)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-ThmE",
+    "declaration": "PrecedentLean.Projection.ternary_strict_chain_identifies_states",
+    "signature": "∀ (a b c : PrecedentLean.Projection.TernaryState), a.lt b → b.lt c → a = PrecedentLean.Projection.TernaryState.neg ∧ b = PrecedentLean.Projection.TernaryState.zero ∧ c = PrecedentLean.Projection.TernaryState.pos",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-ThmF",
+    "declaration": "PrecedentLean.Projection.opposite_outcome_graph_bipartite_ceiling",
+    "signature": "∀ {ι : Type} (out : ι → PrecedentLean.Side) (E : ι → ι → Prop), (∀ (u v : ι), E u v → out u = (out v).flip) → (∀ (u v w : ι), E u v → E v w → out u = out w) ∧ ((∀ (u v : ι), E u v → out u = PrecedentLean.Side.defendant ∧ out v = PrecedentLean.Side.plaintiff) → ∀ (u v w : ι), ¬(E u v ∧ E v w))",
+    "axioms": []
+  },
+  {
+    "id": "P-ThmH",
+    "declaration": "PrecedentLean.Projection.mixed_channel_chain_requires_disagreement",
+    "signature": "∀ {ι : Type} (out : ι → PrecedentLean.Side) (sameEdge oppEdge : ι → ι → Prop), (∀ (u v : ι), sameEdge u v → out u = out v) → (∀ (u v : ι), oppEdge u v → out u = (out v).flip) → ∀ (u v w : ι), sameEdge u v ∨ oppEdge u v → sameEdge v w ∨ oppEdge v w → out u ≠ out w → oppEdge u v ∨ oppEdge v w",
+    "axioms": []
+  },
+  {
+    "id": "P-ThmL",
+    "declaration": "PrecedentLean.Projection.support_blocker_iff_single_restore_breaks",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (P : α → Bool) (c : PrecedentLean.Case α) (X : PrecedentLean.Scenario α) (a : α) (hSurv : PrecedentLean.Projection.Survives P c), PrecedentLean.Supports (PrecedentLean.Projection.projectCase P c hSurv) (PrecedentLean.Projection.projectScenario P X) c.outcome → ((∃ f, f ∈ PrecedentLean.relevantDifferences c X ∧ f.id = a) ↔ ¬PrecedentLean.Supports (PrecedentLean.Projection.projectCase (fun x => P x || decide (x = a)) c ⋯) (PrecedentLean.Projection.projectScenario (fun x => P x || decide (x = a)) X) c.outcome)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-ThmJ",
+    "declaration": "PrecedentLean.Projection.bidirected_pair_excludes_merged",
+    "signature": "∀ {ι : Type} (R : ι → ι → Prop) (u v : ι), R u v → R v u → ∀ (score : ι → Int), ¬∀ (x y : ι), R x y → score x < score y",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-ThmK",
+    "declaration": "PrecedentLean.Projection.ternary_square_three_antichain",
+    "signature": "have p₁ := (PrecedentLean.Projection.TernaryState.pos, PrecedentLean.Projection.TernaryState.neg); have p₂ := (PrecedentLean.Projection.TernaryState.zero, PrecedentLean.Projection.TernaryState.zero); have p₃ := (PrecedentLean.Projection.TernaryState.neg, PrecedentLean.Projection.TernaryState.pos); ¬p₁.le p₂ ∧ ¬p₂.le p₁ ∧ ¬p₁.le p₃ ∧ ¬p₃.le p₁ ∧ ¬p₂.le p₃ ∧ ¬p₃.le p₂",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "P-ThmK1",
+    "declaration": "PrecedentLean.Projection.ternary_square_no_four_antichain",
+    "signature": "∀ (p₁ p₂ p₃ p₄ : PrecedentLean.Projection.TernarySquare), (p₁.le p₂ ∨ p₂.le p₁) ∨ (p₁.le p₃ ∨ p₃.le p₁) ∨ (p₁.le p₄ ∨ p₄.le p₁) ∨ (p₂.le p₃ ∨ p₃.le p₂) ∨ (p₂.le p₄ ∨ p₄.le p₂) ∨ p₃.le p₄ ∨ p₄.le p₃",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-ThmM1",
+    "declaration": "PrecedentLean.Projection.identified_middle_zero_acquisition",
+    "signature": "∀ (a b c : PrecedentLean.Projection.TernaryState), a.lt b → b.lt c → b = PrecedentLean.Projection.TernaryState.zero ∧ (∀ (b' : PrecedentLean.Projection.TernaryState), a.lt b' → b'.le c → b' = PrecedentLean.Projection.TernaryState.zero ∨ b' = PrecedentLean.Projection.TernaryState.pos) ∧ ∀ (b' : PrecedentLean.Projection.TernaryState), a.le b' → b'.lt c → b' = PrecedentLean.Projection.TernaryState.neg ∨ b' = PrecedentLean.Projection.TernaryState.zero",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-ThmM2",
+    "declaration": "PrecedentLean.Projection.bipartite_endpoint_zero_forces_neighbors",
+    "signature": "∀ {ι : Type} (E : ι → ι → Prop) (val : ι → PrecedentLean.Projection.TernaryState), (∀ (u v : ι), E u v → (val u).lt (val v)) → ∀ (x : ι), val x = PrecedentLean.Projection.TernaryState.zero → (∀ (u : ι), E u x → val u = PrecedentLean.Projection.TernaryState.neg) ∧ ∀ (w : ι), E x w → val w = PrecedentLean.Projection.TernaryState.pos",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "P-HornIff",
+    "declaration": "PrecedentLean.Projection.not_required_projected_iff_horn_closed",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (Γ : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side) (H : List α), ¬PrecedentLean.Required (PrecedentLean.Projection.projectCaseBase (PrecedentLean.Projection.keepOutside H) Γ) (PrecedentLean.Projection.projectScenario (PrecedentLean.Projection.keepOutside H) X) s ↔ PrecedentLean.Projection.HornClosed Γ X s H",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-HornMin",
+    "declaration": "PrecedentLean.Projection.hornClosure_sound_and_minimal",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (Γ_R : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side) (c_L : PrecedentLean.Case α), have H_star := PrecedentLean.Projection.hornClosure Γ_R X s (PrecedentLean.Projection.supportBlockers c_L X); PrecedentLean.Projection.IDsSubset (PrecedentLean.Projection.supportBlockers c_L X) H_star ∧ ¬PrecedentLean.Required (PrecedentLean.Projection.projectCaseBase (PrecedentLean.Projection.keepOutside H_star) Γ_R) (PrecedentLean.Projection.projectScenario (PrecedentLean.Projection.keepOutside H_star) X) s ∧ (∀ (H : List α), PrecedentLean.Projection.IDsSubset (PrecedentLean.Projection.supportBlockers c_L X) H → ¬PrecedentLean.Required (PrecedentLean.Projection.projectCaseBase (PrecedentLean.Projection.keepOutside H) Γ_R) (PrecedentLean.Projection.projectScenario (PrecedentLean.Projection.keepOutside H) X) s → PrecedentLean.Projection.IDsSubset H_star H) ∧ (∀ (H' : List α), PrecedentLean.Projection.IDsSubset (PrecedentLean.Projection.supportBlockers c_L X) H' → ¬PrecedentLean.Required (PrecedentLean.Projection.projectCaseBase (PrecedentLean.Projection.keepOutside H') Γ_R) (PrecedentLean.Projection.projectScenario (PrecedentLean.Projection.keepOutside H') X) s → (∀ (H : List α), PrecedentLean.Projection.IDsSubset (PrecedentLean.Projection.supportBlockers c_L X) H → ¬PrecedentLean.Required (PrecedentLean.Projection.projectCaseBase (PrecedentLean.Projection.keepOutside H) Γ_R) (PrecedentLean.Projection.projectScenario (PrecedentLean.Projection.keepOutside H) X) s → PrecedentLean.Projection.IDsSubset H' H) → ∀ (a : α), a ∈ H' ↔ a ∈ H_star) ∧ ((∃ H hS, PrecedentLean.Supports (PrecedentLean.Projection.projectCase (PrecedentLean.Projection.keepOutside H) c_L hS) (PrecedentLean.Projection.projectScenario (PrecedentLean.Projection.keepOutside H) X) c_L.outcome ∧ ¬PrecedentLean.Required (PrecedentLean.Projection.projectCaseBase (PrecedentLean.Projection.keepOutside H) Γ_R) (PrecedentLean.Projection.projectScenario (PrecedentLean.Projection.keepOutside H) X) s) ↔ PrecedentLean.Projection.Survives (PrecedentLean.Projection.keepOutside H_star) c_L) ∧ ∀ (cost : List α → Int), (∀ (A B : List α), PrecedentLean.Projection.IDsSubset A B → cost A ≤ cost B) → ∀ (H : List α), (∃ hS, PrecedentLean.Supports (PrecedentLean.Projection.projectCase (PrecedentLean.Projection.keepOutside H) c_L hS) (PrecedentLean.Projection.projectScenario (PrecedentLean.Projection.keepOutside H) X) c_L.outcome ∧ ¬PrecedentLean.Required (PrecedentLean.Projection.projectCaseBase (PrecedentLean.Projection.keepOutside H) Γ_R) (PrecedentLean.Projection.projectScenario (PrecedentLean.Projection.keepOutside H) X) s) → cost H_star ≤ cost H",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-HornSep",
+    "declaration": "PrecedentLean.Projection.hornClosure_distinguishes_caseBases",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (Γ_L Γ_R : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side), (∃ H, PrecedentLean.Required (PrecedentLean.Projection.projectCaseBase (PrecedentLean.Projection.keepOutside H) Γ_L) (PrecedentLean.Projection.projectScenario (PrecedentLean.Projection.keepOutside H) X) s ∧ ¬PrecedentLean.Required (PrecedentLean.Projection.projectCaseBase (PrecedentLean.Projection.keepOutside H) Γ_R) (PrecedentLean.Projection.projectScenario (PrecedentLean.Projection.keepOutside H) X) s) ↔ ∃ c_L, c_L ∈ Γ_L ∧ c_L.outcome = s ∧ PrecedentLean.Projection.Survives (PrecedentLean.Projection.keepOutside (PrecedentLean.Projection.hornClosure Γ_R X s (PrecedentLean.Projection.supportBlockers c_L X))) c_L",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-BitCom",
+    "declaration": "PrecedentLean.Projection.mask_projection_commutes_encode",
+    "signature": "∀ {α : Type} [inst : PrecedentLean.FastBitBase.BitIndex α] (P : α → Bool) (keepMask : UInt64), (∀ (a : α), PrecedentLean.FastBitBase.hasBit keepMask (PrecedentLean.FastBitBase.BitIndex.toFin a) = P a) → ∀ (X : PrecedentLean.Scenario α) (c : PrecedentLean.Case α) (hSurv : PrecedentLean.Projection.Survives P c), PrecedentLean.Projection.bitProjectScenario keepMask (PrecedentLean.FastBitBase.encodeScenario X) = PrecedentLean.FastBitBase.encodeScenario (PrecedentLean.Projection.projectScenario P X) ∧ PrecedentLean.Projection.bitProjectCase keepMask (PrecedentLean.FastBitBase.encodeCase c) = PrecedentLean.FastBitBase.encodeCase (PrecedentLean.Projection.projectCase P c hSurv)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-BitSup",
+    "declaration": "PrecedentLean.Projection.bitSupportBlockers_refines",
+    "signature": "∀ {α : Type} [inst : PrecedentLean.FastBitBase.BitIndex α] (c : PrecedentLean.Case α) (X : PrecedentLean.Scenario α) (i : Fin 64), PrecedentLean.FastBitBase.hasBit (PrecedentLean.Projection.bitSupportBlockers (PrecedentLean.FastBitBase.encodeCase c) (PrecedentLean.FastBitBase.encodeScenario X)) i = true ↔ ∃ f, f ∈ PrecedentLean.relevantDifferences c X ∧ PrecedentLean.FastBitBase.BitIndex.toFin f.id = i",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-BitCon",
+    "declaration": "PrecedentLean.Projection.bitConflictBlockers_refines",
+    "signature": "∀ {α : Type} [inst : PrecedentLean.FastBitBase.BitIndex α] (c₁ c₂ : PrecedentLean.Case α) (i : Fin 64), PrecedentLean.FastBitBase.hasBit (PrecedentLean.Projection.bitConflictBlockers (PrecedentLean.FastBitBase.encodeCase c₁) (PrecedentLean.FastBitBase.encodeCase c₂)) i = true ↔ ∃ f, f ∈ PrecedentLean.Projection.conflictBlockers c₁ c₂ ∧ PrecedentLean.FastBitBase.BitIndex.toFin f.id = i",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-BitHorn",
+    "declaration": "PrecedentLean.Projection.bitHornClosure_refines",
+    "signature": "∀ {α : Type} [inst : PrecedentLean.FastBitBase.BitIndex α] (Γ : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side) (H₀ : List α) (seed : UInt64), PrecedentLean.Projection.MaskRefines H₀ seed → PrecedentLean.Projection.MaskRefines (PrecedentLean.Projection.hornClosure Γ X s H₀) (PrecedentLean.Projection.bitHornClosure (List.map PrecedentLean.FastBitBase.encodeCase Γ) (PrecedentLean.FastBitBase.encodeScenario X) s seed)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-BitSurv",
+    "declaration": "PrecedentLean.Projection.bitSurvivesDelete_iff",
+    "signature": "∀ {α : Type} [inst : PrecedentLean.FastBitBase.BitIndex α] (H : List α) (hMask : UInt64), PrecedentLean.Projection.MaskRefines H hMask → ∀ (c : PrecedentLean.Case α), PrecedentLean.Projection.bitSurvivesDelete hMask (PrecedentLean.FastBitBase.encodeCase c) = true ↔ PrecedentLean.Projection.Survives (PrecedentLean.Projection.keepOutside H) c",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "P-BitWit",
+    "declaration": "PrecedentLean.Projection.bitWitnessClosure_refines",
+    "signature": "∀ {α : Type} [inst : PrecedentLean.FastBitBase.BitIndex α] (Γ_R : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side) (c_L : PrecedentLean.Case α), have H_star := PrecedentLean.Projection.hornClosure Γ_R X s (PrecedentLean.Projection.supportBlockers c_L X); have bStar := PrecedentLean.Projection.bitHornClosure (List.map PrecedentLean.FastBitBase.encodeCase Γ_R) (PrecedentLean.FastBitBase.encodeScenario X) s (PrecedentLean.Projection.bitSupportBlockers (PrecedentLean.FastBitBase.encodeCase c_L) (PrecedentLean.FastBitBase.encodeScenario X)); PrecedentLean.Projection.bitWitnessClosure (List.map PrecedentLean.FastBitBase.encodeCase Γ_R) (PrecedentLean.FastBitBase.encodeScenario X) s (PrecedentLean.FastBitBase.encodeCase c_L) = some bStar ∧ PrecedentLean.Projection.MaskRefines H_star bStar ∧ PrecedentLean.Projection.Survives (PrecedentLean.Projection.keepOutside H_star) c_L ∨ PrecedentLean.Projection.bitWitnessClosure (List.map PrecedentLean.FastBitBase.encodeCase Γ_R) (PrecedentLean.FastBitBase.encodeScenario X) s (PrecedentLean.FastBitBase.encodeCase c_L) = none ∧ ¬PrecedentLean.Projection.Survives (PrecedentLean.Projection.keepOutside H_star) c_L",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "W4-ECHR",
+    "declaration": "PrecedentLean.Benchmarks.ECHRBench.echr_slice32_fast_refines_spec",
+    "signature": "PrecedentLean.Consistent PrecedentLean.Benchmarks.ECHRData.echrSlice32",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "W4-TypeC",
+    "declaration": "PrecedentLean.Benchmarks.ECHRBench.echr_type_c_witness_audited",
+    "signature": "PrecedentLean.DHRM.DHRMConsistent PrecedentLean.Benchmarks.ECHRBench.echrMiniHierarchy [PrecedentLean.Benchmarks.ECHRBench.brandstetterDHRM] ∧ PrecedentLean.DHRM.DHRMOpen [PrecedentLean.Benchmarks.ECHRBench.brandstetterDHRM] PrecedentLean.Benchmarks.ECHRBench.echrWeakDispute ∧ PrecedentLean.DHRM.DHRMForced [PrecedentLean.Benchmarks.ECHRBench.brandstetterDHRM] PrecedentLean.Benchmarks.ECHRBench.echrStrongDispute PrecedentLean.Side.plaintiff",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "W4-OKF",
+    "declaration": "PrecedentLean.Benchmarks.OKFBench.okf_strict_reason_dominates_result_witness",
+    "signature": "PrecedentLean.Required PrecedentLean.Benchmarks.OKFData.okfWitnessStrictBase PrecedentLean.Benchmarks.OKFData.okfWitnessScenario PrecedentLean.Side.plaintiff ∧ ¬PrecedentLean.Required PrecedentLean.Benchmarks.OKFData.okfWitnessResultBase PrecedentLean.Benchmarks.OKFData.okfWitnessScenario PrecedentLean.Side.plaintiff",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "W5-Beh",
+    "declaration": "PrecedentLean.Benchmarks.BehavioralDiff.disagreement_witness_sound",
+    "signature": "∀ (Γ : List PrecedentLean.FastBitBase.BitCase) (c₁ c₂ : PrecedentLean.FastBitBase.BitCase) (probes : List PrecedentLean.FastBitBase.BitScenario) (w : PrecedentLean.Benchmarks.BehavioralDiff.DisagreementWitness), PrecedentLean.Benchmarks.BehavioralDiff.findBehavioralDisagreement Γ c₁ c₂ probes = some w → w.probe ∈ probes ∧ w.outcome1 ≠ w.outcome2 ∧ PrecedentLean.Benchmarks.BehavioralDiff.bitForcedOutcome (c₁ :: Γ) w.probe = w.outcome1 ∧ PrecedentLean.Benchmarks.BehavioralDiff.bitForcedOutcome (c₂ :: Γ) w.probe = w.outcome2",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "W6-WA5",
+    "declaration": "PrecedentLean.Benchmarks.WildAnimals5.wild_animals_5_consistent",
+    "signature": "PrecedentLean.Consistent PrecedentLean.Benchmarks.WildAnimals5.wildAnimals5Base",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "W6-Popov",
+    "declaration": "PrecedentLean.Benchmarks.WildAnimals5.popov_dimensional_non_collapse",
+    "signature": "PrecedentLean.Dimensions.ModDimRequired [PrecedentLean.Benchmarks.WildAnimals5.popovDimCase] PrecedentLean.Benchmarks.WildAnimals5.popovFollowupDispute PrecedentLean.Side.plaintiff ∧ ¬PrecedentLean.Dimensions.DimResultForced [PrecedentLean.Benchmarks.WildAnimals5.popovDimCase.toNaive] PrecedentLean.Benchmarks.WildAnimals5.popovFollowupDispute PrecedentLean.Side.plaintiff",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "CL-Mac",
+    "declaration": "PrecedentLean.Benchmarks.ClassicCommonLaw.macpherson_cannot_overrule_winterbottom",
+    "signature": "¬PrecedentLean.Hierarchy.OverrulesValidly (have __src := PrecedentLean.Benchmarks.ClassicCommonLaw.macpherson1916; { id := __src.id, court := __src.court, timestamp := __src.timestamp, overrules := [PrecedentLean.Benchmarks.ClassicCommonLaw.winterbottom1842.id], payload := __src.payload }) PrecedentLean.Benchmarks.ClassicCommonLaw.winterbottom1842 ∧ ¬PrecedentLean.Hierarchy.IsSuperseded [PrecedentLean.Benchmarks.ClassicCommonLaw.macpherson1916, PrecedentLean.Benchmarks.ClassicCommonLaw.winterbottom1842] PrecedentLean.Benchmarks.ClassicCommonLaw.winterbottom1842",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "CL-Vert",
+    "declaration": "PrecedentLean.Benchmarks.ClassicCommonLaw.fictional_vertical_overrule_consistent",
+    "signature": "PrecedentLean.PairwiseConflict PrecedentLean.Benchmarks.ClassicCommonLaw.fictionalDutyPrecedent.payload PrecedentLean.Benchmarks.ClassicCommonLaw.fictionalPrivityPrecedent.payload ∧ PrecedentLean.Hierarchy.OverrulesValidly PrecedentLean.Benchmarks.ClassicCommonLaw.fictionalDutyPrecedent PrecedentLean.Benchmarks.ClassicCommonLaw.fictionalPrivityPrecedent ∧ PrecedentLean.Hierarchy.IsSuperseded [PrecedentLean.Benchmarks.ClassicCommonLaw.fictionalDutyPrecedent, PrecedentLean.Benchmarks.ClassicCommonLaw.fictionalPrivityPrecedent] PrecedentLean.Benchmarks.ClassicCommonLaw.fictionalPrivityPrecedent ∧ PrecedentLean.Hierarchy.HierarchicalConsistent PrecedentLean.PairwiseConflict [PrecedentLean.Benchmarks.ClassicCommonLaw.fictionalDutyPrecedent, PrecedentLean.Benchmarks.ClassicCommonLaw.fictionalPrivityPrecedent]",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "CL-Split",
+    "declaration": "PrecedentLean.Benchmarks.ClassicCommonLaw.circuit_split_non_explosion",
+    "signature": "PrecedentLean.Inconsistent PrecedentLean.Benchmarks.ClassicCommonLaw.circuitSplitBase ∧ ¬(PrecedentLean.ParaForced PrecedentLean.Benchmarks.ClassicCommonLaw.circuitSplitBase PrecedentLean.Benchmarks.ClassicCommonLaw.settledDispute PrecedentLean.Side.plaintiff ∧ PrecedentLean.ParaForced PrecedentLean.Benchmarks.ClassicCommonLaw.circuitSplitBase PrecedentLean.Benchmarks.ClassicCommonLaw.settledDispute PrecedentLean.Side.defendant) ∧ PrecedentLean.ParaForced PrecedentLean.Benchmarks.ClassicCommonLaw.circuitSplitBase PrecedentLean.Benchmarks.ClassicCommonLaw.settledDispute PrecedentLean.Side.plaintiff",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "CL-Enab",
+    "declaration": "PrecedentLean.Benchmarks.ClassicCommonLaw.contract_enabler_blocks_forcing",
+    "signature": "PrecedentLean.Intermediate.HForced [PrecedentLean.Benchmarks.ClassicCommonLaw.writtenContractPrecedent] PrecedentLean.Benchmarks.ClassicCommonLaw.oralAgreementDispute PrecedentLean.Benchmarks.ClassicCommonLaw.ContractConcept.enforceableContract PrecedentLean.Side.plaintiff ∧ PrecedentLean.Intermediate.EnabledHOpen PrecedentLean.Benchmarks.ClassicCommonLaw.contractHierarchy [PrecedentLean.Benchmarks.ClassicCommonLaw.writtenContractPrecedent] PrecedentLean.Benchmarks.ClassicCommonLaw.oralAgreementDispute PrecedentLean.Benchmarks.ClassicCommonLaw.ContractConcept.enforceableContract",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-30",
+    "declaration": "PrecedentLean.Projection.required_intersection",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (Γ : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side) (H K : List α), PrecedentLean.Projection.reqHidden Γ X s (List.filter (fun a => decide (a ∈ K)) H) → PrecedentLean.Projection.reqHidden Γ X s H ∨ PrecedentLean.Projection.reqHidden Γ X s K",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-31",
+    "declaration": "PrecedentLean.Projection.horn_moore",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] {ι : Type} (Γ : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side) (F : ι → List α) (H : List α), (∀ (a : α), a ∈ H ↔ ∀ (i : ι), a ∈ F i) → (∀ (i : ι), ¬PrecedentLean.Projection.reqHidden Γ X s (F i)) → ¬PrecedentLean.Projection.reqHidden Γ X s H",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-32",
+    "declaration": "PrecedentLean.Projection.para_intersection_refuted",
+    "signature": "¬PrecedentLean.Projection.paraProbe [1] ∧ ¬PrecedentLean.Projection.paraProbe [2] ∧ PrecedentLean.Projection.paraProbe []",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-33",
+    "declaration": "PrecedentLean.Projection.para_two_case_refutation",
+    "signature": "have Γ := [PrecedentLean.Projection.pc✝, PrecedentLean.Projection.dc✝ 1]; ¬PrecedentLean.ParaForced (PrecedentLean.Projection.projectedPlaintiff✝ Γ [0]) (PrecedentLean.Projection.plaintiffQuery✝ [0]) PrecedentLean.Side.plaintiff ∧ ¬PrecedentLean.ParaForced (PrecedentLean.Projection.projectedPlaintiff✝ Γ [1]) (PrecedentLean.Projection.plaintiffQuery✝ [1]) PrecedentLean.Side.plaintiff ∧ PrecedentLean.ParaForced (PrecedentLean.Projection.projectedPlaintiff✝ Γ []) (PrecedentLean.Projection.plaintiffQuery✝ []) PrecedentLean.Side.plaintiff",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-34",
+    "declaration": "PrecedentLean.Projection.para_flat_of_length_le_one",
+    "signature": "∀ {α : Type} [DecidableEq α] (Γ : PrecedentLean.CaseBase α), List.length Γ ≤ 1 → ∀ (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side), PrecedentLean.ParaForced Γ X s ↔ PrecedentLean.Required Γ X s",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "D-35",
+    "declaration": "PrecedentLean.Projection.three_case_flat_survives",
+    "signature": "(∃ c, c ∈ PrecedentLean.Projection.projectedPlaintiff✝ [PrecedentLean.Projection.pc✝, PrecedentLean.Projection.dc✝ 1, PrecedentLean.Projection.dc✝ 2] [1] ∧ PrecedentLean.Supports c (PrecedentLean.Projection.plaintiffQuery✝ [1]) PrecedentLean.Side.plaintiff) ∧ ∃ c, c ∈ PrecedentLean.Projection.projectedPlaintiff✝ [PrecedentLean.Projection.pc✝, PrecedentLean.Projection.dc✝ 1, PrecedentLean.Projection.dc✝ 2] [2] ∧ PrecedentLean.Supports c (PrecedentLean.Projection.plaintiffQuery✝ [2]) PrecedentLean.Side.plaintiff",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-36",
+    "declaration": "PrecedentLean.Projection.hornFuel_dual_bound",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (Γ : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side) (H : List α) (k : Nat), (List.filter (fun a => decide ¬a ∈ H) (PrecedentLean.Projection.dualIDs X)).length ≤ k → PrecedentLean.Projection.HornClosed Γ X s (PrecedentLean.Projection.hornClosureFuel Γ X s (k + 1) H)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-37",
+    "declaration": "PrecedentLean.Projection.horn_exclusive_one",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (Γ : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side) (H : List α), (∀ (a : α), PrecedentLean.Projection.ExclusiveAt X a) → PrecedentLean.Projection.HornClosed Γ X s (PrecedentLean.Projection.hornStep Γ X s H)",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-38",
+    "declaration": "PrecedentLean.Projection.horn_exclusive_formula",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (Γ : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side) (H : List α), (∀ (a : α), PrecedentLean.Projection.ExclusiveAt X a) → ∀ (a : α), a ∈ PrecedentLean.Projection.hornClosure Γ X s H ↔ a ∈ H ∨ { id := a, side := s } ∈ X ∧ ∃ c, c ∈ Γ ∧ c.outcome = s ∧ PrecedentLean.Projection.IDsSubset (PrecedentLean.Projection.supportBlockers c X) H ∧ a ∈ List.map PrecedentLean.Factor.id c.ratio",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-39",
+    "declaration": "PrecedentLean.Projection.horn_bounded_exact",
+    "signature": "∀ {α : Type} [inst : DecidableEq α] (Γ : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side) (H : List α) (a : α), a ∈ PrecedentLean.Projection.hornClosure Γ X s H ↔ a ∈ PrecedentLean.Projection.hornClosureFuel Γ X s ((PrecedentLean.Projection.dualIDs X).length + 1) H",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-40",
+    "declaration": "PrecedentLean.Projection.horn_fuel_sharp",
+    "signature": "∀ (m : Nat), ∃ Γ X, (∀ (a : Nat), a ∈ PrecedentLean.Projection.dualIDs X ↔ a < m) ∧ ¬m ∈ PrecedentLean.Projection.hornClosureFuel Γ X PrecedentLean.Side.plaintiff m [] ∧ m ∈ PrecedentLean.Projection.hornClosureFuel Γ X PrecedentLean.Side.plaintiff (m + 1) []",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-41",
+    "declaration": "PrecedentLean.Projection.graded_empty_iff",
+    "signature": "∀ {δ : Type} (Γ : List (PrecedentLean.Dimensions.ModDimCase δ)) (X : PrecedentLean.Dimensions.DimScenario δ) (s : PrecedentLean.Side), (PrecedentLean.Projection.gradedRequired Γ X s fun x => False) ↔ PrecedentLean.Dimensions.ModDimRequired Γ X s",
+    "axioms": []
+  },
+  {
+    "id": "D-42",
+    "declaration": "PrecedentLean.Projection.graded_not_required_iff_closed",
+    "signature": "∀ {δ : Type} (Γ : List (PrecedentLean.Dimensions.ModDimCase δ)) (X : PrecedentLean.Dimensions.DimScenario δ) (s : PrecedentLean.Side) (H : δ → Prop), ¬PrecedentLean.Projection.gradedRequired Γ X s H ↔ ∀ (c : PrecedentLean.Dimensions.ModDimCase δ), c ∈ Γ → c.outcome = s → (∀ (d : δ), PrecedentLean.Projection.gradedBlocker c X d → H d) → ∀ (st : PrecedentLean.Dimensions.DimStatement δ), st ∈ c.ratio → H st.dim",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-43",
+    "declaration": "PrecedentLean.Projection.graded_moore",
+    "signature": "∀ {δ ι : Type} (Γ : List (PrecedentLean.Dimensions.ModDimCase δ)) (X : PrecedentLean.Dimensions.DimScenario δ) (s : PrecedentLean.Side) (F : ι → δ → Prop), (∀ (i : ι), ¬PrecedentLean.Projection.gradedRequired Γ X s (F i)) → ¬PrecedentLean.Projection.gradedRequired Γ X s fun d => ∀ (i : ι), F i d",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-44",
+    "declaration": "PrecedentLean.IndexedResilience.dominates_iff",
+    "signature": "∀ {α : Type} (Γ : PrecedentLean.CaseBase α) (i j : PrecedentLean.IndexedResilience.Ix Γ), PrecedentLean.IndexedResilience.Dominates Γ i j ↔ ∀ (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side), PrecedentLean.Supports (List.get Γ j) X s → PrecedentLean.Supports (List.get Γ i) X s",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "D-45",
+    "declaration": "PrecedentLean.IndexedResilience.flat_resilient_iff_dominators",
+    "signature": "∀ {α : Type} (Γ : PrecedentLean.CaseBase α) [inst : DecidableEq α] (L : List (PrecedentLean.IndexedResilience.Ix Γ)) (k : Nat), PrecedentLean.IndexedResilience.FlatResilient Γ L k ↔ ∀ (i : PrecedentLean.IndexedResilience.Ix Γ), ¬i ∈ L → k + 1 ≤ (PrecedentLean.IndexedResilience.cover Γ L i).length",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-46",
+    "declaration": "PrecedentLean.IndexedResilience.flat_resilient_iff_quota",
+    "signature": "∀ {α : Type} (Γ : PrecedentLean.CaseBase α) [inst : DecidableEq α] (L : List (PrecedentLean.IndexedResilience.Ix Γ)) (k : Nat), PrecedentLean.IndexedResilience.FlatResilient Γ L k ↔ ∀ (i : PrecedentLean.IndexedResilience.Ix Γ), PrecedentLean.IndexedResilience.quota Γ k i ≤ PrecedentLean.IndexedResilience.classCount Γ L i",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-47",
+    "declaration": "PrecedentLean.IndexedResilience.exists_flat_pointwise_minimum",
+    "signature": "∀ {α : Type} (Γ : PrecedentLean.CaseBase α) [inst : DecidableEq α] (k : Nat), ∃ L, L.Nodup ∧ PrecedentLean.IndexedResilience.FlatResilient Γ L k ∧ (∀ (i : PrecedentLean.IndexedResilience.Ix Γ), PrecedentLean.IndexedResilience.classCount Γ L i = PrecedentLean.IndexedResilience.quota Γ k i) ∧ ∀ (M : List (PrecedentLean.IndexedResilience.Ix Γ)), PrecedentLean.IndexedResilience.FlatResilient Γ M k → PrecedentLean.IndexedResilience.cardSel Γ L ≤ PrecedentLean.IndexedResilience.cardSel Γ M",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-48",
+    "declaration": "PrecedentLean.IndexedResilience.para_resilient_iff",
+    "signature": "∀ {α : Type} (Γ : PrecedentLean.CaseBase α) [inst : DecidableEq α] (L : List (PrecedentLean.IndexedResilience.Ix Γ)) (k : Nat), PrecedentLean.IndexedResilience.ParaResilient Γ L k ↔ PrecedentLean.IndexedResilience.Shield Γ L k ∧ PrecedentLean.IndexedResilience.Resurrection Γ L k",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-49",
+    "declaration": "PrecedentLean.IndexedResilience.para_zero_minimum",
+    "signature": "∀ {α : Type} (Γ : PrecedentLean.CaseBase α) [inst : DecidableEq α], ∃ L, L.Nodup ∧ PrecedentLean.IndexedResilience.ParaResilient Γ L 0 ∧ (∀ (i : PrecedentLean.IndexedResilience.Ix Γ), i ∈ L → PrecedentLean.IndexedResilience.MaxEligible Γ i) ∧ (∀ (i : PrecedentLean.IndexedResilience.Ix Γ), PrecedentLean.IndexedResilience.MaxEligible Γ i → PrecedentLean.IndexedResilience.classCount Γ L i = 1) ∧ ∀ (M : List (PrecedentLean.IndexedResilience.Ix Γ)), PrecedentLean.IndexedResilience.ParaResilient Γ M 0 → PrecedentLean.IndexedResilience.cardSel Γ L ≤ PrecedentLean.IndexedResilience.cardSel Γ M",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-50",
+    "declaration": "PrecedentLean.FeasibleExtrema.stable_iff_feasible_extrema",
+    "signature": "∀ {α : Type} (S : PrecedentLean.FeasibleExtrema.Semantics α) (Ω : List (PrecedentLean.Scenario α)) (lo hi : PrecedentLean.Scenario α), lo ∈ Ω → hi ∈ Ω → (∀ (X : PrecedentLean.Scenario α), X ∈ Ω → PrecedentLean.FeasibleExtrema.BipolarLE lo X ∧ PrecedentLean.FeasibleExtrema.BipolarLE X hi) → (PrecedentLean.FeasibleExtrema.Stable S Ω ↔ PrecedentLean.FeasibleExtrema.Agrees (PrecedentLean.FeasibleExtrema.verdict S lo) (PrecedentLean.FeasibleExtrema.verdict S hi))",
+    "axioms": []
+  },
+  {
+    "id": "D-51",
+    "declaration": "PrecedentLean.FeasibleExtrema.finite_frontier_bounds",
+    "signature": "∀ {α : Type} (Ω : List (PrecedentLean.Scenario α)) (X : PrecedentLean.Scenario α), X ∈ Ω → ∃ lo hi, PrecedentLean.FeasibleExtrema.Minimal Ω lo ∧ PrecedentLean.FeasibleExtrema.Maximal Ω hi ∧ PrecedentLean.FeasibleExtrema.BipolarLE lo X ∧ PrecedentLean.FeasibleExtrema.BipolarLE X hi",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-52",
+    "declaration": "PrecedentLean.FeasibleExtrema.stable_iff_frontier",
+    "signature": "∀ {α : Type} (S : PrecedentLean.FeasibleExtrema.Semantics α) (Ω : List (PrecedentLean.Scenario α)), Ω ≠ [] → (PrecedentLean.FeasibleExtrema.Stable S Ω ↔ ∀ (X Y : PrecedentLean.Scenario α), PrecedentLean.FeasibleExtrema.Frontier Ω X → PrecedentLean.FeasibleExtrema.Frontier Ω Y → PrecedentLean.FeasibleExtrema.Agrees (PrecedentLean.FeasibleExtrema.verdict S X) (PrecedentLean.FeasibleExtrema.verdict S Y))",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-53",
+    "declaration": "PrecedentLean.FeasibleExtrema.skeptical_plaintiff_iff",
+    "signature": "∀ {α : Type} (S : PrecedentLean.FeasibleExtrema.Semantics α) (Ω : List (PrecedentLean.Scenario α)), Ω ≠ [] → ((∀ (X : PrecedentLean.Scenario α), X ∈ Ω → S.holds X PrecedentLean.Side.plaintiff) ↔ ∀ (X : PrecedentLean.Scenario α), PrecedentLean.FeasibleExtrema.Minimal Ω X → S.holds X PrecedentLean.Side.plaintiff)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-54",
+    "declaration": "PrecedentLean.FeasibleExtrema.credulous_plaintiff_iff",
+    "signature": "∀ {α : Type} (S : PrecedentLean.FeasibleExtrema.Semantics α) (Ω : List (PrecedentLean.Scenario α)), Ω ≠ [] → ((∃ X, X ∈ Ω ∧ S.holds X PrecedentLean.Side.plaintiff) ↔ ∃ X, PrecedentLean.FeasibleExtrema.Maximal Ω X ∧ S.holds X PrecedentLean.Side.plaintiff)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-55",
+    "declaration": "PrecedentLean.FeasibleExtrema.skeptical_defendant_iff",
+    "signature": "∀ {α : Type} (S : PrecedentLean.FeasibleExtrema.Semantics α) (Ω : List (PrecedentLean.Scenario α)), Ω ≠ [] → ((∀ (X : PrecedentLean.Scenario α), X ∈ Ω → S.holds X PrecedentLean.Side.defendant) ↔ ∀ (X : PrecedentLean.Scenario α), PrecedentLean.FeasibleExtrema.Maximal Ω X → S.holds X PrecedentLean.Side.defendant)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-56",
+    "declaration": "PrecedentLean.FeasibleExtrema.credulous_defendant_iff",
+    "signature": "∀ {α : Type} (S : PrecedentLean.FeasibleExtrema.Semantics α) (Ω : List (PrecedentLean.Scenario α)), Ω ≠ [] → ((∃ X, X ∈ Ω ∧ S.holds X PrecedentLean.Side.defendant) ↔ ∃ X, PrecedentLean.FeasibleExtrema.Minimal Ω X ∧ S.holds X PrecedentLean.Side.defendant)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-57",
+    "declaration": "PrecedentLean.ProceduralBounds.merits_invariant_iff",
+    "signature": "∀ {Ω : Nat → Prop} (b : PrecedentLean.ProceduralBounds.LiabilityBounds Ω), PrecedentLean.ProceduralBounds.MeritsInvariant Ω ↔ b.lower = b.upper",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-58",
+    "declaration": "PrecedentLean.ProceduralBounds.ruling_functional",
+    "signature": "∀ {Ω : Nat → Prop} {b : PrecedentLean.ProceduralBounds.LiabilityBounds Ω} {p : PrecedentLean.ProceduralBounds.ProceduralPosition} {a a' : PrecedentLean.ProceduralBounds.ProceduralAction}, PrecedentLean.ProceduralBounds.Ruling b p a → PrecedentLean.ProceduralBounds.Ruling b p a' → a = a'",
+    "axioms": []
+  },
+  {
+    "id": "D-59",
+    "declaration": "PrecedentLean.ProceduralBounds.BK19a_merits_unresolved",
+    "signature": "PrecedentLean.ProceduralBounds.merits PrecedentLean.ProceduralBounds.BK19aBounds = PrecedentLean.ProceduralBounds.MeritsStatus.unresolved 1 2",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-60",
+    "declaration": "PrecedentLean.ProceduralBounds.BK19a_ordinary",
+    "signature": "PrecedentLean.ProceduralBounds.Ruling PrecedentLean.ProceduralBounds.BK19aBounds PrecedentLean.ProceduralBounds.ProceduralPosition.noPriorSeizure (PrecedentLean.ProceduralBounds.ProceduralAction.collect 1)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-61",
+    "declaration": "PrecedentLean.ProceduralBounds.BK19a_half_protected",
+    "signature": "PrecedentLean.ProceduralBounds.Ruling PrecedentLean.ProceduralBounds.BK19aBounds (PrecedentLean.ProceduralBounds.ProceduralPosition.heldByClaimant 2) (PrecedentLean.ProceduralBounds.ProceduralAction.leaveUndisturbed 2)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-62",
+    "declaration": "PrecedentLean.ProceduralBounds.BK19a_procedure_without_merits_invariance",
+    "signature": "¬PrecedentLean.ProceduralBounds.MeritsInvariant PrecedentLean.ProceduralBounds.BK19aInvocable ∧ PrecedentLean.ProceduralBounds.ActionDeterminate PrecedentLean.ProceduralBounds.BK19aBounds PrecedentLean.ProceduralBounds.ProceduralPosition.noPriorSeizure ∧ PrecedentLean.ProceduralBounds.ActionDeterminate PrecedentLean.ProceduralBounds.BK19aBounds (PrecedentLean.ProceduralBounds.ProceduralPosition.heldByClaimant 2)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "D-63",
+    "declaration": "PrecedentLean.ProceduralBounds.BK19a_no_half_collection",
+    "signature": "¬PrecedentLean.ProceduralBounds.Ruling PrecedentLean.ProceduralBounds.BK19aBounds PrecedentLean.ProceduralBounds.ProceduralPosition.noPriorSeizure (PrecedentLean.ProceduralBounds.ProceduralAction.collect 2)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "L1-ConflictMono",
+    "declaration": "PrecedentLean.Level1.admissible_conflict_mono",
+    "signature": "∀ {α : Type} {Ω Ψ : PrecedentLean.Scenario α → Prop} {c d e : PrecedentLean.Case α}, (∀ (X : PrecedentLean.Scenario α), Ω X → Ψ X) → c.outcome = d.outcome → (∀ (X : PrecedentLean.Scenario α), Ω X → PrecedentLean.Supports d X d.outcome → PrecedentLean.Supports c X c.outcome) → PrecedentLean.Level1.AdmissibleConflict Ω d e → PrecedentLean.Level1.AdmissibleConflict Ψ c e",
+    "axioms": []
+  },
+  {
+    "id": "L1-Phantom",
+    "declaration": "PrecedentLean.Level1.two_state_phantom",
+    "signature": "PrecedentLean.Level1.phantomA ≠ PrecedentLean.Level1.phantomB ∧ PrecedentLean.Supports PrecedentLean.Level1.phantomD0 PrecedentLean.Level1.phantomA PrecedentLean.Side.defendant ∧ PrecedentLean.Supports PrecedentLean.Level1.phantomD1 PrecedentLean.Level1.phantomA PrecedentLean.Side.defendant ∧ PrecedentLean.Supports PrecedentLean.Level1.phantomP2 PrecedentLean.Level1.phantomB PrecedentLean.Side.plaintiff ∧ (∀ (X : PrecedentLean.Scenario Nat), PrecedentLean.Level1.phantomFeasible X → (PrecedentLean.Supports PrecedentLean.Level1.phantomD0 X PrecedentLean.Side.defendant ↔ PrecedentLean.Supports PrecedentLean.Level1.phantomD1 X PrecedentLean.Side.defendant)) ∧ PrecedentLean.Level1.phantomMix.forSide PrecedentLean.Side.plaintiff = PrecedentLean.Level1.phantomA.forSide PrecedentLean.Side.plaintiff ∧ PrecedentLean.Level1.phantomMix.forSide PrecedentLean.Side.defendant = PrecedentLean.Level1.phantomB.forSide PrecedentLean.Side.defendant ∧ ¬PrecedentLean.Level1.phantomFeasible PrecedentLean.Level1.phantomMix ∧ PrecedentLean.Level1.AdmissibleConflict (fun X => X = PrecedentLean.Level1.phantomMix) PrecedentLean.Level1.phantomP2 PrecedentLean.Level1.phantomD0 ∧ PrecedentLean.PairwiseConflict PrecedentLean.Level1.phantomP2 PrecedentLean.Level1.phantomD0 ∧ ¬PrecedentLean.PairwiseConflict PrecedentLean.Level1.phantomP2 PrecedentLean.Level1.phantomD1 ∧ ¬PrecedentLean.Level1.AdmissibleConflict PrecedentLean.Level1.phantomFeasible PrecedentLean.Level1.phantomP2 PrecedentLean.Level1.phantomD0 ∧ ¬PrecedentLean.Level1.AdmissibleConflict PrecedentLean.Level1.phantomFeasible PrecedentLean.Level1.phantomP2 PrecedentLean.Level1.phantomD1",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "L1-Append",
+    "declaration": "PrecedentLean.Level1.same_signature_append_congruence",
+    "signature": "∀ {α : Type} {a b : PrecedentLean.Case α}, PrecedentLean.Level1.SameSignature a b → ∀ (Γ Δ : PrecedentLean.CaseBase α) (X : PrecedentLean.Scenario α) (s : PrecedentLean.Side), (PrecedentLean.Required (a :: b :: Γ ++ Δ) X s ↔ PrecedentLean.Required (a :: Γ ++ Δ) X s) ∧ (PrecedentLean.ParaForced (a :: b :: Γ ++ Δ) X s ↔ PrecedentLean.ParaForced (a :: Γ ++ Δ) X s)",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "L1-StrictAppend",
+    "declaration": "PrecedentLean.Level1.strict_dominance_append_counterexample",
+    "signature": "PrecedentLean.IndexedResilience.StrictDom PrecedentLean.Level1.dominanceBase ⟨0, ⋯⟩ ⟨1, ⋯⟩ ∧ (∀ (X : PrecedentLean.Scenario Nat) (s : PrecedentLean.Side), PrecedentLean.ParaForced PrecedentLean.Level1.dominanceBase X s ↔ PrecedentLean.ParaForced [PrecedentLean.Level1.dominanceWide] X s) ∧ PrecedentLean.ParaForced (PrecedentLean.Level1.dominanceBase ++ [PrecedentLean.Level1.dominanceAdded]) PrecedentLean.Level1.dominanceNarrow.facts PrecedentLean.Side.plaintiff ∧ ¬PrecedentLean.ParaForced ([PrecedentLean.Level1.dominanceWide] ++ [PrecedentLean.Level1.dominanceAdded]) PrecedentLean.Level1.dominanceNarrow.facts PrecedentLean.Side.plaintiff",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "L1-ClampMem",
+    "declaration": "PrecedentLean.Level1.clamp_mem_interval",
+    "signature": "∀ {lo hi : Int}, lo ≤ hi → ∀ (holding : Int), lo ≤ PrecedentLean.Level1.clamp lo hi holding ∧ PrecedentLean.Level1.clamp lo hi holding ≤ hi",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "L1-ClampGap",
+    "declaration": "PrecedentLean.Level1.clamp_distance_gap",
+    "signature": "∀ {lo hi holding q : Int}, lo ≤ q → q ≤ hi → PrecedentLean.Level1.distance holding q = PrecedentLean.Level1.distance holding (PrecedentLean.Level1.clamp lo hi holding) + PrecedentLean.Level1.distance (PrecedentLean.Level1.clamp lo hi holding) q",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "L1-ClampMin",
+    "declaration": "PrecedentLean.Level1.clamp_unique_minimizer",
+    "signature": "∀ {lo hi : Int}, lo ≤ hi → ∀ (holding : Int), (lo ≤ PrecedentLean.Level1.clamp lo hi holding ∧ PrecedentLean.Level1.clamp lo hi holding ≤ hi) ∧ ∀ (q : Int), lo ≤ q → q ≤ hi → PrecedentLean.Level1.distance holding (PrecedentLean.Level1.clamp lo hi holding) ≤ PrecedentLean.Level1.distance holding q ∧ (PrecedentLean.Level1.distance holding q = PrecedentLean.Level1.distance holding (PrecedentLean.Level1.clamp lo hi holding) ↔ q = PrecedentLean.Level1.clamp lo hi holding)",
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  {
+    "id": "L1-ClampHole",
+    "declaration": "PrecedentLean.Level1.nonconvex_clamp_counterexample",
+    "signature": "(∀ (q : Int), q = 0 ∨ q = 2 → 0 ≤ q ∧ q ≤ 2) ∧ PrecedentLean.Level1.clamp 0 2 1 ≠ 0 ∧ PrecedentLean.Level1.clamp 0 2 1 ≠ 2 ∧ PrecedentLean.Level1.distance 1 0 = 1 ∧ PrecedentLean.Level1.distance 1 2 = 1 ∧ ∀ (q : Int), q = 0 ∨ q = 2 → 1 ≤ PrecedentLean.Level1.distance 1 q",
+    "axioms": []
+  },
+  {
+    "id": "L1-OpposingGrow",
+    "declaration": "PrecedentLean.Level1.flat_cone_opposing_facts_grow",
+    "signature": "∀ {α : Type} {old new : PrecedentLean.Case α}, new.outcome = old.outcome → (∀ (f : PrecedentLean.Factor α), f ∈ new.ratio ↔ f ∈ old.ratio) → PrecedentLean.SubFactors (old.facts.forSide old.outcome.flip) (new.facts.forSide new.outcome.flip) → PrecedentLean.Level1.ConeIncludes new old",
+    "axioms": [
+      "propext"
+    ]
+  },
+  {
+    "id": "L1-RatioGrow",
+    "declaration": "PrecedentLean.Level1.flat_cone_ratio_grows",
+    "signature": "∀ {α : Type} {old new : PrecedentLean.Case α}, old.outcome = new.outcome → PrecedentLean.SubFactors old.ratio new.ratio → (∀ (f : PrecedentLean.Factor α), f ∈ new.facts.forSide new.outcome.flip ↔ f ∈ old.facts.forSide old.outcome.flip) → PrecedentLean.Level1.ConeIncludes old new",
+    "axioms": [
+      "propext"
+    ]
+  }
+]

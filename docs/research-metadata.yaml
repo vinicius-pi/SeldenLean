@@ -1,0 +1,47 @@
+metadata_version: 1
+project:
+  name: SeldenLean
+  description: Finite models of precedent, shared ruling and repair games, and executable benchmark applications.
+  authors: ["Vinícius M. Pimenta"]
+  responsible_maintainers: ["Vinícius M. Pimenta"]
+  license: Apache-2.0
+classification:
+  arxiv: [cs.LO, cs.GT]
+  msc2020: ["03B35", "91A26"]
+capstone_result_and_background_sources:
+  - title: "Uniform Decisions under Ambiguous Precedent: Sharp Restoration Bounds and Information–Commitment Inversion"
+    type: original-proof
+    relationship: other
+    note: "First standalone presentation and formal proof of these six results (extracted from the author's PrecedentLean v2.0 research suite)."
+  - title: Rules and Reasons in the Theory of Precedent
+    authors: [John F. Horty]
+    id: "doi:10.1017/S1352325211000036"
+    type: paper
+    location: "Legal Theory 17(1), 2011, pp. 1–33"
+    relationship: background
+    note: The opposing reasons and pairwise consistency test supply the legal model.
+  - title: "The Logic of Precedent: Constraint, Freedom, and Common Law Reasoning"
+    authors: [John F. Horty]
+    location: Cambridge University Press, 2025
+    type: book
+    relationship: background
+    note: Uses the binary reason model. The book is not the source of the six game and repair theorems.
+automation:
+  methods:
+    - method: agent
+      models: [gpt-6.2-astra]
+      framework: Codex
+      tool_setup: Human-directed frontier-model proof development with Lean elaboration and kernel checks.
+      prompting_notes: The maintainer specified the legal semantics, target statements and verification conditions.
+  spend_usd: "subscription-based"
+  notes: Automated proof drafting, compiler feedback, dependency inspection and reproducibility checks.
+fidelity:
+  divergences: >
+    Flat factors have binary polarity. Keys are distinct, aligned record IDs, and a
+    shared deletion removes the same IDs under all readings. Public filings retain
+    their two lists of factors. No court identity, calendar, jurisdictional authority
+    or corpus frequency is inferred. Formal validity does not establish legal authority.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: Machine-checked proofs. Independent human mathematical and legal review remain open.

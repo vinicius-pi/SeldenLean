@@ -1,6 +1,6 @@
 # SeldenLean
 
-Two readings of the same precedent can support its outcome for different reasons. Suppose the record admits both readings and the next ruling must stand under either one. How many reasons must the court give? The question changes again if the same historical decision can be set aside under both readings, or if asking a test question adds a new precedent to the record.
+Two readings of the same precedent can support its outcome for different reasons. Suppose the record admits both readings and the next ruling must stand under either one. The least number of cited reasons measures the cost of deciding under that ambiguity. The question changes again if the same historical decision can be set aside under both readings, or if asking a test question adds a new precedent to the record.
 
 SeldenLean studies these questions in a finite model of precedent derived from John Horty’s work. A filing supplies factors for two sides. A ruling selects one side and cites a nonempty list of supporting factors. Its **width** is the length of that list. A ruling is common to a family of readings when the very same ruling is legal in each one.
 
@@ -22,9 +22,13 @@ For positive reading count *q* and base width *k*, the construction realizes the
 
 The Lean library is named `PrecedentLean`. The research root collects the 157 compared statements. The test library holds the separate statement specifications and finite examples that exercise their hypotheses. The Article 6 application starts from the upstream annotations. [Research notes](docs/research-notes.md) · [Article 6 reproduction](applications/README.md)
 
+## Reference catalogue
+
+The optional Blueprint traces 105 declarations through the compiled library. Its two indexes distinguish the historical catalogue, including 42 declarations that use `Classical.choice`, from the 157 compared statements. Generate both pages with `python scripts/build_blueprint.py --output site/SeldenLean` and open `site/SeldenLean/index.html`. The default build omits the benchmark tables and the renderer.
+
 ## Reproduce the checks
 
-From the repository root with Python 3 and the Lean toolchain in `lean-toolchain` on PATH:
+From the repository root with Python 3.11 or later and the Lean toolchain in `lean-toolchain` on PATH:
 
 ```sh
 lake build
@@ -34,4 +38,4 @@ python scripts/compare_statements.py
 
 The last command requires Linux with working bubblewrap. It elaborates the independently stated signatures in a temporary challenge tree, exports both declaration closures, and invokes the paranoid comparator. The permanent solution and test sources contain the proofs. The targets collectively use the axioms `propext` and `Quot.sound`. A downstream Lean file can import the library with `import PrecedentLean`.
 
-The six-statement [PrecedentLean-Capstone](https://github.com/vinicius-pi/PrecedentLean-Capstone) has its own frozen source and receipt. The flagship has passed local Windows comparison. Its cold Linux seal and public release remain pending. Vinícius M. Pimenta directs the project, with AI assistance in formalization, testing, and documentation.
+The six-statement [PrecedentLean-Capstone](https://github.com/vinicius-pi/PrecedentLean-Capstone) has its own frozen source and receipt. A flagship Linux verification receipt identifies the exact source commit and tree, exports and checker modes to which it applies. Vinícius M. Pimenta directs the project, with AI assistance in formalization, testing, and documentation.

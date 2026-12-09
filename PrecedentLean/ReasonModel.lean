@@ -30,6 +30,7 @@ def PairwiseConflict (c₁ c₂ : Case α) : Prop :=
 instance (c₁ c₂ : Case α) : Decidable (PairwiseConflict c₁ c₂) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _))
 
+omit [DecidableEq α] in
 private theorem mem_forSide {X : Scenario α} {s : Side} {f : Factor α} :
     f ∈ X.forSide s ↔ f ∈ X ∧ f.side = s := by
   simp [Scenario.forSide]

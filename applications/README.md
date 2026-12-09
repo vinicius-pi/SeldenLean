@@ -12,3 +12,27 @@ python applications/article6.py ../article6-data
 Each factor has positive, negative, and absent votes. Equal positive and negative counts leave the factor unassigned. Otherwise the winning sign enters the mask if its count, divided by the total including absent votes, reaches the cutoff. All comparisons use exact integer arithmetic. For each of the 32 cutoffs the script reports coverage, nonempty winning ratios, opposite-label conflicts, and the minimum in-sample errors of a classifier restricted to the two masks. The last number sums the smaller label count in each class of identical masks.
 
 The three-reading coverage table counts each ID once, by its number of nonempty winning ratios at ½, ¾, and 1. The script concerns signed masks. Historical ordering, the distinguishing-width spectrum, and the separate S3 certificate census require additional inputs. The input manifest records the four source blobs and the upstream CC0-1.0 license. The upstream records are retrieved separately. [Input manifest](article6-inputs.json) · [Pinned corpus](https://github.com/jamumford/ECHR_Article6_ADM_Ascribe/tree/786da0935e9d996edf5d33188ea5be9ea5b204ce)
+
+## Chronology, spectrum and certificate replay
+
+From the repository root, supply the same upstream Git database and a new output directory.
+
+```sh
+python applications/reproduce.py ../article6-data article6-results
+```
+
+The command authenticates the four upstream blobs and three bundled inputs before calculation. It orders the annotated rows using the frozen HUDOC index, computes the distinguishing-width spectrum, then computes cutoff sensitivity using that fresh result. Read `spectrum.json` for the population, denominators, obstructions and certificate outcomes and `sensitivity.json` for the threshold sweep. The 118 eligible and 35 excluded pair masks exhaust 153 pairs. Five selected triple certificates have a separate denominator. The program validates frozen certificates on their inputs. Searching for new certificates or recollecting HUDOC metadata would be a different experiment. Neither chronology nor the sign assigned to a label resolves the authority of a Chamber relative to the Grand Chamber.
+
+At the 3/4 reading the pooled chronological output has 695 consistent prefix queries. The reported width pairs are (1, 1) for 562 queries and (1, no finite witness) for 133. The Chamber rows split 543/130 and the Grand Chamber rows 19/3. The ID join finds nine multi-judgment application families and five mixed-label signed scenarios. These joins supply neither a referral finding nor an authoritative ratio. The output retains the individual IDs and date ordering for inspection.
+
+The four upstream input hashes and the bundled input hashes are SHA-256 over exact blob bytes. Generated reports use sorted JSON keys, UTF-8 and LF. Historical report comparisons omit only the input-location/hash bookkeeping fields, after separately checking the input identities. The HUDOC index contains selected metadata from the European Court of Human Rights, © ECHR-CEDH, reproduced for information and education under the Court’s terms. The upstream annotations carry CC0-1.0. The derived masks and triple certificates are project calculations. The code license applies separately. [Bundled input digests](inputs/checksums.json) · [Court copyright and disclaimer](https://www.echr.coe.int/copyright-and-disclaimer)
+
+The optional Blueprint case tables reproduce the finite offline benchmark fixtures. Their counts do not establish out-of-sample prediction accuracy. The Moore projection benchmark compares finite projected records with an executable oracle. Offline replay measures agreement on those inputs. Evaluating a live model would require independently obtained predictions.
+
+For a deterministic Moore replay, run the following commands from the repository root. The first writes the blinded items and the separate gold panels. The last recomputes the oracle values in Lean and checks them against Python.
+
+```sh
+python applications/moore_benchmark.py build --directory moore-results
+lake build PrecedentLean.Projection
+python applications/moore_benchmark.py lean-check --directory moore-results
+```

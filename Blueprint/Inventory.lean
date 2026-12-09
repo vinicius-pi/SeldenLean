@@ -1,0 +1,20 @@
+/- Optional definitions and case tables used by the reference catalogue. -/
+import PrecedentLean.Benchmarks.BehavioralDiff
+import PrecedentLean.Benchmarks.ClassicCommonLaw
+import PrecedentLean.Benchmarks.ECHRBench
+import PrecedentLean.Benchmarks.OKFBench
+import PrecedentLean.Benchmarks.TypeCWitness
+import PrecedentLean.Benchmarks.WildAnimals5
+import PrecedentLean.DHRM
+import PrecedentLean.Dimensions
+import PrecedentLean.FastBitBase
+import PrecedentLean.FeasibleExtrema
+import PrecedentLean.Hierarchy
+import PrecedentLean.IndexedResilience
+import PrecedentLean.Intermediate
+import PrecedentLean.Level1
+import PrecedentLean.Paraconsistent
+import PrecedentLean.ProceduralBounds
+import PrecedentLean.Projection
+import PrecedentLean.ReasonModel
+import PrecedentLean.Reinterpretation
