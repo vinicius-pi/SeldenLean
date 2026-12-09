@@ -26,15 +26,14 @@ For positive reading count *q* and base width *k*, the construction realizes the
 
 ## Where the work lives
 
-The repository strictly separates its default choice-free core from an optional historical catalogue:
+The default library (`PrecedentLean` / `PrecedentLean.ReleaseRoot`, 49 modules) contains a verified portfolio of 157 target theorems whose transitive axioms are confined to `{propext, Quot.sound}`. Other declarations in the same modules use `Classical.choice`, including `PrecedentLean.required_iff_empty_differences` and `PrecedentLean.ProceduralBounds.BK19a_ordinary`. The full list is in `comparator.json`. The transitive axiom check is in `PrecedentLeanTest/Portfolio.lean`.
 
-- **Default choice-free core (`PrecedentLean` / `PrecedentLean.ReleaseRoot`)**: `lake build` compiles 49 modules (`PrecedentLean.lean` and the 48-module closure of `PrecedentLean.ReleaseRoot`) containing all 157 compared target theorems. `PrecedentLeanTest/Portfolio.lean` and `comparator.json` gate every one of those 157 targets to `{propext, Quot.sound}` (zero `Classical.choice`), alongside separate statement specifications and joint hypothesis witnesses in `PrecedentLeanTest`.
 - **Optional historical Blueprint & Benchmarks (`Blueprint`)**: declared as a non-default library in `lakefile.toml`, `Blueprint.Inventory` imports 19 additional `PrecedentLean.*` modules (9 historical/extension modules and 10 benchmark modules under `PrecedentLean/Benchmarks/`), including 42 historical declarations that use `Classical.choice`. None of these 19 extra modules are built by default `lake build` or included in the 157-target comparator gate.
 - **Empirical replay (`applications/`)**: reproduces the ECtHR Article 6 cutoff and signed-mask sweep from pinned upstream annotations. [Research notes](docs/research-notes.md) · [Article 6 reproduction](applications/README.md)
 
 ## Reference catalogue
 
-The optional `Blueprint` library traces 105 declarations across the extended module graph (19 modules beyond `PrecedentLean.ReleaseRoot`, including the 10 `PrecedentLean/Benchmarks/*` modules). Its two rendered indexes explicitly segregate that historical catalogue—including the 42 declarations that depend on `Classical.choice`—from the choice-free 157-target `ReleaseRoot` portfolio gated to `{propext, Quot.sound}`. Build the optional target and generate both pages with `python scripts/build_blueprint.py --output site/SeldenLean`, then open `site/SeldenLean/index.html`. Default `lake build` and `compare_statements.py` omit `Blueprint`, the 10 benchmark modules, and the HTML renderer.
+The optional `Blueprint` library traces 105 declarations across the extended module graph (19 modules beyond `PrecedentLean.ReleaseRoot`, including the 10 `PrecedentLean/Benchmarks/*` modules). Its two rendered indexes explicitly segregate that historical catalogue—including the 42 declarations that depend on `Classical.choice`—from the 157-target `ReleaseRoot` portfolio gated to `{propext, Quot.sound}`. Build the optional target and generate both pages with `python scripts/build_blueprint.py --output site/SeldenLean`, then open `site/SeldenLean/index.html`. Default `lake build` and `compare_statements.py` omit `Blueprint`, the 10 benchmark modules, and the HTML renderer.
 
 ## Reproduce the checks
 
@@ -46,6 +45,6 @@ lake test
 python scripts/compare_statements.py
 ```
 
-The last command requires Linux with working bubblewrap. It elaborates the independently stated signatures in a temporary challenge tree, exports both declaration closures, and invokes the paranoid comparator. The permanent solution and test sources contain the proofs. All 157 compared targets in `PrecedentLean.ReleaseRoot` collectively use only the axioms `propext` and `Quot.sound`. A downstream Lean file can import the choice-free default library with `import PrecedentLean`.
+The last command requires Linux with working bubblewrap. It elaborates the independently stated signatures in a temporary challenge tree, exports both declaration closures, and invokes the paranoid comparator. The permanent solution and test sources contain the proofs. All 157 compared targets in `PrecedentLean.ReleaseRoot` collectively use only the axioms `propext` and `Quot.sound`. A downstream Lean file can import the default library with `import PrecedentLean`.
 
 The standalone six-statement [`PrecedentLean-Capstone`](https://github.com/vinicius-pi/PrecedentLean-Capstone) (`31aba54`) carries its own frozen source and Linux verification receipt; flagship receipts identify the exact source commit and tree, exports, and checker modes to which they apply. Vinícius M. Pimenta directs the project, with AI assistance in formalization, testing, and documentation.

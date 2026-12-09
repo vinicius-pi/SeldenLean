@@ -9,11 +9,9 @@ name = "PrecedentLean"
 name = "PrecedentLeanTest"
 globs = ["PrecedentLeanTest.+"]
 
-# Optional, non-default historical reference catalogue and benchmark closure.
-# Imports 19 additional PrecedentLean.* modules outside the choice-free default
-# PrecedentLean / PrecedentLean.ReleaseRoot build (including 10 benchmark modules
-# under PrecedentLean/Benchmarks/ and 42 historical declarations using Classical.choice),
-# excluded from default `lake build` and from the 157-target `{propext, Quot.sound}` gate.
+# The optional Blueprint adds 19 modules, including 10 benchmark modules.
+# Its catalogue includes declarations from shared modules. The axiom check
+# applies to the 157-target `{propext, Quot.sound}` portfolio.
 [[lean_lib]]
 name = "Blueprint"
 roots = ["Blueprint.Inventory"]
