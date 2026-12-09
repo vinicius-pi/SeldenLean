@@ -1,0 +1,10 @@
+name = "PrecedentLean"
+defaultTargets = ["PrecedentLean"]
+testDriver = "PrecedentLeanTest"
+
+[[lean_lib]]
+name = "PrecedentLean"
+
+[[lean_lib]]
+name = "PrecedentLeanTest"
+globs = ["PrecedentLeanTest.+"]

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use SeldenLean, cite the source revision you used."
+title: "SeldenLean: Reasoning with precedent under multiple readings"
+type: software
+authors:
+  - family-names: Pimenta
+    given-names: Vinícius M.
+repository-code: "https://github.com/vinicius-pi/SeldenLean"
+license: Apache-2.0

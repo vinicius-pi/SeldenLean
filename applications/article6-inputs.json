@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/jamumford/ECHR_Article6_ADM_Ascribe",
+  "commit": "786da0935e9d996edf5d33188ea5be9ea5b204ce",
+  "license": "CC0-1.0",
+  "files": {
+    "LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "art6_angelic_design.csv": "eee0a324544664f4d1c3d79f0d5d2b0fac32360ea7992abc0fbd3a73c22f0f3f",
+    "datasets/Overall_non_stats.json": "faacf4e1fbe94b11006f046346522e2e58f1751b1c82a9c3494379450231e15b",
+    "datasets/Overall_vio_stats.json": "94470f6f16ea6426ecbe5eed12fc5efdf00c6943102bf533db4c3cb5a06ce040"
+  },
+  "outcomes": {
+    "non_violation": "datasets/Overall_non_stats.json",
+    "violation": "datasets/Overall_vio_stats.json"
+  }
+}

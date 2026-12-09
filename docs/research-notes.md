@@ -6,9 +6,9 @@ The model treats two opposite rulings as conflicting when each ruling’s cited 
 
 | Capstone declaration | What the statement establishes |
 |---|---|
-| `uniform_deletion_discontinuity` | For every positive *n*, the construction has *n* readings, each admitting a width-one ruling. The common minimum is *n* with the key retained and one after the same key is removed everywhere. |
+| `uniform_deletion_discontinuity` | For every positive *n*, the construction has *n* readings, each admitting a width-one ruling. The common plaintiff-side minimum is *n* with the key retained and one after the same key is removed everywhere. |
 | `shared_restoration_upper_bound` | Start with a particular ruling legal after at most *m* eligible deletions, at width at most *k*. An unedited common ruling of finite width exists exactly when every active adverse gap is nonempty. In that case, appending citations to the original reasons suffices within width *k + qm* for *q* readings. |
-| `shared_restoration_sharp_frontier` | One family and one filing attain the exact minimum *k + q(m − d)* at every deletion budget *d ≤ m* for positive *q* and *k*. |
+| `shared_restoration_sharp_frontier` | One family and one filing attain the exact plaintiff-side minimum *k + q(m − d)* at every deletion budget *d ≤ m* for positive *q* and *k*. |
 | `shared_pro_facts_collapse` | If all readings agree on the facts favoring the chosen side at each aligned key, an edited common ruling within the budgets *k, m* and the existence of some finite-width unedited common ruling imply an unedited common ruling within width *k + m*. |
 
 ## Two failures of local reasoning
@@ -30,4 +30,10 @@ The recorded Article 6 sensitivity sweep applies 32 cutoffs to the same 695 labe
 
 Across the three selected readings, 532 record IDs have a legal nonempty winning ratio in all three, 25 in two, 116 in one, and 22 in none. Those counts exhaust the 695 IDs. In the separate S3 census, 118 of 153 pair masks were eligible and 35 were excluded. Five evaluated triples belong to a separate enumeration.
 
-These calculations describe the encoding and its coverage. Identifying what a court treated as authoritative, including the relationship between Chamber and Grand Chamber decisions, requires legal interpretation of the underlying judgments. Public reproduction of the raw-input transformations and independent legal-semantic review remain open.
+These calculations describe the encoding and its coverage. Identifying what a court treated as authoritative, including the relationship between Chamber and Grand Chamber decisions, requires legal interpretation of the underlying judgments. The signed-mask sweep can be reproduced from the four pinned upstream blobs. Independent legal-semantic review remains open. [Reproduce the cutoff sweep](../applications/README.md)
+
+## Sources and scope
+
+The legal vocabulary draws on John Horty’s *Rules and Reasons in the Theory of Precedent* (2011) and *The Logic of Precedent* (2025). The model uses two sides, flat factors and nonempty reasons. Shared deletion requires distinct, aligned record keys and a single edit across readings. The histories in the sharp constructions carry additional chronology and consistency assumptions. Interpreting judicial hierarchy, procedural authority, and a contested ratio requires evidence outside those definitions.
+
+The library preserves the research development’s Lean namespaces. The solution, independently stated propositions, and witness tests have separate import roots. The comparator checks a portfolio of 157 named statements. The six-result Capstone is a separate verification object. Author-directed AI assistance covered transcription, proof and test development, and documentation. The first-party code is licensed under Apache-2.0. Dataset terms appear with their input manifest. [Software citation](../CITATION.cff)
