@@ -212,6 +212,7 @@ private theorem finite_correct {k P q s n} {W : List ι} {A : ι → Prop}
       · intro r possible
         exact (ih (branch f r)).mpr (next r possible)
 
+section
 set_option maxRecDepth 8192
 set_option maxHeartbeats 3000000
 
@@ -262,6 +263,8 @@ private theorem finite_check {n P} :
   finite_correct both
 
 end Capture
+
+end
 
 open Capture in
 /-- Two individually winning readings have a jointly consistent union even with the

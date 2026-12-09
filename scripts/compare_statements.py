@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -49,9 +50,8 @@ def write_challenge(destination, config):
                 raise ValueError(f"Mismatched target {name}")
             names.append(name)
             owner = re.escape(module)
-            header = re.sub(r"\(privateData% " + owner + r" ([\w.]+)\)", r"\1", header)
             header = re.sub(r"\(privateRef% " + owner + r" ([\w.]+)\)",
-                            lambda m: m[1].split(".")[-1], header)
+                            lambda m: m[1].removeprefix(module + "."), header)
             path = destination / (module.replace(".", "/") + ".lean")
             source = path.read_text(encoding="utf8")
             pattern = r"^theorem " + re.escape(short) + r"\b.*?(?=\n\S|\Z)"
@@ -69,6 +69,29 @@ def write_challenge(destination, config):
 def sha256(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def git_provenance():
+    if not (ROOT / ".git").exists():
+        return {"git_available": False}
+    try:
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        tree = subprocess.run(
+            ["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        status = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {"git_available": False}
+    return {
+        "git_available": True,
+        "head": head,
+        "tree": tree,
+        "dirty": bool(status.strip()),
+    }
 
 
 def run_step(label, argv, cwd, evidence, stdout=None):
@@ -128,12 +151,16 @@ def main():
         export("challenge", work, config["challenge_module"], roots, challenge, evidence)
         export("solution", ROOT, config["solution_module"], roots, solution, evidence)
         if evidence:
+            git_info = git_provenance()
+            if git_info.get("git_available") and git_info.get("dirty"):
+                print("WARNING: git working tree is dirty; evidence provenance is not clean.",
+                      file=sys.stderr)
             inputs = {name: sha256(ROOT / name) for name in (
                 "lean-toolchain", "lakefile.toml", "scripts/compare_statements.py", "comparator.json",
                 "PrecedentLeanTest/GameStatements.lean", "PrecedentLeanTest/PublicSpec.lean")}
             artifacts = {p.name: {"sha256": sha256(p), "bytes": p.stat().st_size}
                          for p in (evidence / "challenge-source.zip", challenge, solution)}
-            report = {"inputs": inputs, "target_set_sha256": TARGET_SET_SHA256,
+            report = {"git": git_info, "inputs": inputs, "target_set_sha256": TARGET_SET_SHA256,
                       "theorem_names": config["theorem_names"], "artifacts": artifacts}
             (evidence / "exports.json").write_text(json.dumps(report, indent=2) + "\n",
                                                    encoding="utf8", newline="\n")

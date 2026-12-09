@@ -4,8 +4,8 @@ import PrecedentLean.ReleaseRoot
 /-! The 63 original statements are imported from their frozen specification.
 The comparison driver independently elaborates all 157 propositions in their owner modules. -/
 
-local macro "privateRef% " m:ident n:ident : term =>
-  pure (Lean.mkIdent (Lean.mkPrivateNameCore m.getId n.getId))
+local macro "privateRef% " mod:ident decl:ident : term =>
+  pure (Lean.mkIdent (Lean.mkPrivateNameCore mod.getId decl.getId))
 
 namespace PrecedentLean.UniformDeletion
 open PrecedentGames BoundedWidthGames UniformReadings DynamicCanavotto

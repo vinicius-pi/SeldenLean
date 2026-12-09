@@ -1188,7 +1188,7 @@ private theorem owner_index (Q : Formula) (f : File) (hf : f ∈ files Q) :
   · obtain rfl := List.mem_singleton.mp h; exact Nat.zero_le _
 
 private theorem lookup_mem {β : Type} {xs : List β} {j : Nat} {x : β}
-    (h : xs.get?Internal j = some x) : x ∈ xs := by
+    (h : xs[j]? = some x) : x ∈ xs := by
   induction xs generalizing j with
   | nil => cases j <;> cases h
   | cons a xs ih =>
@@ -1201,7 +1201,7 @@ private def cachedOptions (m : Matrix) : File → List Pivot
     (if i = 0 then [] else [.variableEscape i b]) ++
       (match b with | none => [.value i false,.value i true] | some v => [.value i v])
   | .bridge => [.bridgeEscape,.bridgeProgress]
-  | .clauseAt j => .clauseEscape j :: ((m.get?Internal j).getD []).map (.literal j)
+  | .clauseAt j => .clauseEscape j :: ((m[j]?).getD []).map (.literal j)
   | .goal => [.goalEscape,.goalProgress]
 
 private theorem pivot_bound_indices {Q f p} (hf : f ∈ files Q) (hp : p ∈ options Q f) :
@@ -1226,8 +1226,8 @@ private theorem pivot_bound_indices {Q f p} (hf : f ∈ files Q) (hp : p ∈ opt
     · exact ⟨b,Nat.zero_le _⟩
     · obtain ⟨l,hl,rfl⟩ := List.mem_map.mp hm
       refine ⟨b,?_⟩
-      have cMem : ((matrix Q).get?Internal j).getD [] ∈ matrix Q := by
-        cases e : (matrix Q).get?Internal j with
+      have cMem : ((matrix Q)[j]?).getD [] ∈ matrix Q := by
+        cases e : (matrix Q)[j]? with
         | none => simp only [e,Option.getD_none,List.not_mem_nil] at hl
         | some c => exact lookup_mem e
       obtain ⟨c,hc,eq⟩ := List.mem_map.mp cMem
@@ -1407,11 +1407,11 @@ the cached matrix for the indexed clause and compare the literal in that clause.
 All simple branches are charged four primitive tag, index, or Boolean operations.
 The reference scan may inspect the full matrix even when the index is small. -/
 private def incidenceCost (Q : Formula) : File → Pivot → Nat
-  | .clauseAt j, .value _ _ => 4+seqB (matrix Q).length 1+seqB (((matrix Q).get?Internal j).getD []).length 1
+  | .clauseAt j, .value _ _ => 4+seqB (matrix Q).length 1+seqB (((matrix Q)[j]?).getD []).length 1
   | _,_ => 4
 
-private theorem indexed_len (Q : Formula) (j : Nat) : (((matrix Q).get?Internal j).getD []).length ≤ qbfBits Q := by
-  cases e : (matrix Q).get?Internal j with
+private theorem indexed_len (Q : Formula) (j : Nat) : (((matrix Q)[j]?).getD []).length ≤ qbfBits Q := by
+  cases e : (matrix Q)[j]? with
   | none => exact Nat.zero_le _
   | some c =>
     have hm := lookup_mem e
@@ -1485,7 +1485,7 @@ private def cachedIncoming (vars clauses : Nat) (m : Matrix) : File → Pivot �
   | .bridge, .value i _ => i+1 == vars
   | .bridge, .clauseEscape j => j == 0
   | .bridge, .goalEscape => m.isEmpty
-  | .clauseAt j, .value i v => ((m.get?Internal j).getD []).contains ⟨i,!v⟩
+  | .clauseAt j, .value i v => ((m[j]?).getD []).contains ⟨i,!v⟩
   | .clauseAt j, .bridgeProgress => j == 0
   | .clauseAt j, .literal t _ => j == t+1
   | .clauseAt j, .clauseEscape t => t == j+1

@@ -8,8 +8,8 @@ universe u
 
 /-- The comparator compares constant identities. Some sealed propositions name
 private data. Resolve those original data constants only in the specification. -/
-local macro "privateData% " mod:ident decl:ident : term =>
-  pure (Lean.mkIdent (Lean.mkPrivateNameCore mod.getId (mod.getId ++ decl.getId)))
+local macro "privateRef% " mod:ident decl:ident : term =>
+  pure (Lean.mkIdent (Lean.mkPrivateNameCore mod.getId decl.getId))
 
 namespace PrecedentLean.UniformReadings
 open PrecedentGames BoundedWidthGames ReplyObligations VerifiedSolver
@@ -79,18 +79,18 @@ open PrecedentGames BoundedWidthGames UniformReadings ContinuationMemory
 
 -- Source module: PrecedentLean.ProbeWidth
 theorem Statement.filtered_iff {r : Case Nat} {a : Bool} (ha : Survives r a) (k : Nat) :
-    Feasible (Survives r) (privateData% PrecedentLean.ProbeWidth base) k ↔ 1 ≤ k := by
+    Feasible (Survives r) (privateRef% PrecedentLean.ProbeWidth PrecedentLean.ProbeWidth.base) k ↔ 1 ≤ k := by
   apply _root_.PrecedentLean.ProbeWidth.filtered_iff <;> assumption
 
 -- Source module: PrecedentLean.ProbeWidth
 theorem Statement.appended_iff {r : Case Nat} {a : Bool} (ha : Survives r a) (k : Nat) :
-    Feasible (Survives r) (fun ω => r :: (privateData% PrecedentLean.ProbeWidth base) ω) k ↔ r.outcome = .plaintiff ∧ 1 ≤ k := by
+    Feasible (Survives r) (fun ω => r :: (privateRef% PrecedentLean.ProbeWidth PrecedentLean.ProbeWidth.base) ω) k ↔ r.outcome = .plaintiff ∧ 1 ≤ k := by
   apply _root_.PrecedentLean.ProbeWidth.appended_iff <;> assumption
 
 -- Source module: PrecedentLean.ProbeWidth
 theorem Statement.branches_playable :
     (∀ a s, ∃ r : Case Nat, r.outcome = s ∧ Survives r a) ∧
-    (∀ r a, Survives r a → LegalReplyBounded 1 (r :: (privateData% PrecedentLean.ProbeWidth base) a) Sharp.filing r) := by
+    (∀ r a, Survives r a → LegalReplyBounded 1 (r :: (privateRef% PrecedentLean.ProbeWidth PrecedentLean.ProbeWidth.base) a) Sharp.filing r) := by
   apply _root_.PrecedentLean.ProbeWidth.branches_playable <;> assumption
 
 end PrecedentLean.ProbeWidth
@@ -126,8 +126,8 @@ variable {Reading : Type}
 -- Source module: PrecedentLean.PostRulingWidth
 theorem Statement.every_branch_iff (k : Nat) (r : Case Nat) (possible : ∃ a, Survives family probe 1 r a) :
     (∃ x : Case Nat, x.outcome = .plaintiff ∧ ∀ b, Survives family probe 1 r b →
-      LegalReplyBounded k ((privateData% PrecedentLean.PostRulingWidth Overlap.docket) b) followup x ∧
-      LegalReplyBounded k (r :: (privateData% PrecedentLean.PostRulingWidth Overlap.docket) b) followup x) ↔ 1 ≤ k := by
+      LegalReplyBounded k ((privateRef% PrecedentLean.PostRulingWidth PrecedentLean.PostRulingWidth.Overlap.docket) b) followup x ∧
+      LegalReplyBounded k (r :: (privateRef% PrecedentLean.PostRulingWidth PrecedentLean.PostRulingWidth.Overlap.docket) b) followup x) ↔ 1 ≤ k := by
   apply _root_.PrecedentLean.PostRulingWidth.Overlap.every_branch_iff <;> assumption
 
 end PrecedentLean.PostRulingWidth.Overlap
@@ -231,23 +231,23 @@ open PrecedentGames BoundedWidthGames ReplyObligations VerifiedSolver Continuati
 -- Source module: PrecedentLean.EmpiricalSpectrum
 theorem Statement.jan15_width_one :
     AdmissibleFiling jan15 ∧
-    (∃ r, r.ratio = [(privateData% PrecedentLean.EmpiricalSpectrum d) 0] ∧ LegalReplyBounded 1 jan13 jan15 r) ∧
+    (∃ r, r.ratio = [(privateRef% PrecedentLean.EmpiricalSpectrum PrecedentLean.EmpiricalSpectrum.d) 0] ∧ LegalReplyBounded 1 jan13 jan15 r) ∧
     ∀ k r, LegalReplyBounded k jan13 jan15 r → 1 ≤ k := by
   apply _root_.PrecedentLean.EmpiricalSpectrum.jan15_width_one <;> assumption
 
 -- Source module: PrecedentLean.EmpiricalSpectrum
-theorem Statement.jan15_empty_no_reply (k : Nat) : ¬ ∃ r, LegalReplyBounded k jan13 ((privateData% PrecedentLean.EmpiricalSpectrum filing) []) r := by
+theorem Statement.jan15_empty_no_reply (k : Nat) : ¬ ∃ r, LegalReplyBounded k jan13 ((privateRef% PrecedentLean.EmpiricalSpectrum PrecedentLean.EmpiricalSpectrum.filing) []) r := by
   apply _root_.PrecedentLean.EmpiricalSpectrum.jan15_empty_no_reply <;> assumption
 
 -- Source module: PrecedentLean.EmpiricalSpectrum
 theorem Statement.family167114_opposite_consistent :
-    ∃ a b : Case Nat, a.facts = [(privateData% PrecedentLean.EmpiricalSpectrum d) 4] ∧ a.outcome = .defendant ∧
-      b.facts = [(privateData% PrecedentLean.EmpiricalSpectrum p) 4,(privateData% PrecedentLean.EmpiricalSpectrum p) 5] ∧ b.outcome = .plaintiff ∧ Consistent [a,b] := by
+    ∃ a b : Case Nat, a.facts = [(privateRef% PrecedentLean.EmpiricalSpectrum PrecedentLean.EmpiricalSpectrum.d) 4] ∧ a.outcome = .defendant ∧
+      b.facts = [(privateRef% PrecedentLean.EmpiricalSpectrum PrecedentLean.EmpiricalSpectrum.p) 4,(privateRef% PrecedentLean.EmpiricalSpectrum PrecedentLean.EmpiricalSpectrum.p) 5] ∧ b.outcome = .plaintiff ∧ Consistent [a,b] := by
   apply _root_.PrecedentLean.EmpiricalSpectrum.family167114_opposite_consistent <;> assumption
 
 -- Source module: PrecedentLean.EmpiricalSpectrum
 theorem Statement.case195850_no_winning_ratio :
-    ¬ ∃ r : Case Nat, r.facts = [(privateData% PrecedentLean.EmpiricalSpectrum p) 0,(privateData% PrecedentLean.EmpiricalSpectrum p) 15] ∧ r.outcome = .defendant := by
+    ¬ ∃ r : Case Nat, r.facts = [(privateRef% PrecedentLean.EmpiricalSpectrum PrecedentLean.EmpiricalSpectrum.p) 0,(privateRef% PrecedentLean.EmpiricalSpectrum PrecedentLean.EmpiricalSpectrum.p) 15] ∧ r.outcome = .defendant := by
   apply _root_.PrecedentLean.EmpiricalSpectrum.case195850_no_winning_ratio <;> assumption
 
 -- Source module: PrecedentLean.EmpiricalSpectrum
@@ -431,15 +431,15 @@ theorem Statement.realizable_rows_iff (f : Filing Nat) (adm : AdmissibleFiling f
 
 -- Source module: PrecedentLean.DynamicCanavotto
 theorem Statement.inconsistent_defense_witness :
-    Inconsistent (privateData% PrecedentLean.DynamicCanavotto splitCourt) ∧ Preserves (privateData% PrecedentLean.DynamicCanavotto splitCourt) (privateData% PrecedentLean.DynamicCanavotto dcase) ∧ AdmissibleFiling ((privateData% PrecedentLean.DynamicCanavotto sample) true) ∧
-    ∀ h, ¬ CanavottoWinsWithin 2 h [(privateData% PrecedentLean.DynamicCanavotto sample) true] (privateData% PrecedentLean.DynamicCanavotto splitCourt) (privateData% PrecedentLean.DynamicCanavotto dcase).facts .plaintiff := by
+    Inconsistent (privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.splitCourt) ∧ Preserves (privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.splitCourt) (privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.dcase) ∧ AdmissibleFiling ((privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.sample) true) ∧
+    ∀ h, ¬ CanavottoWinsWithin 2 h [(privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.sample) true] (privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.splitCourt) (privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.dcase).facts .plaintiff := by
   apply _root_.PrecedentLean.DynamicCanavotto.inconsistent_defense_witness <;> assumption
 
 -- Source module: PrecedentLean.DynamicCanavotto
 theorem Statement.case_pair_deadlock :
-    (∃ r, CanavottoLegalBounded 2 (privateData% PrecedentLean.DynamicCanavotto splitCourt) ((privateData% PrecedentLean.DynamicCanavotto sample) true) r) ∧
-    ¬ ∃ r, MatchesFiling ((privateData% PrecedentLean.DynamicCanavotto sample) true) r ∧
-      ∀ a b, IncCase (r::(privateData% PrecedentLean.DynamicCanavotto splitCourt)) a b → IncCase (privateData% PrecedentLean.DynamicCanavotto splitCourt) a b := by
+    (∃ r, CanavottoLegalBounded 2 (privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.splitCourt) ((privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.sample) true) r) ∧
+    ¬ ∃ r, MatchesFiling ((privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.sample) true) r ∧
+      ∀ a b, IncCase (r::(privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.splitCourt)) a b → IncCase (privateRef% PrecedentLean.DynamicCanavotto PrecedentLean.DynamicCanavotto.splitCourt) a b := by
   apply _root_.PrecedentLean.DynamicCanavotto.case_pair_deadlock <;> assumption
 
 -- Source module: PrecedentLean.DynamicCanavotto
@@ -499,7 +499,7 @@ theorem Statement.hittingSetFPT_calls (d k : Nat) (H : List (List Nat)) (bounded
 -- Source module: PrecedentLean.DeadlockEscapeFPT
 theorem Statement.legalReplyFPT_calls (G f s k d) (pos : 0 < d)
     (arity : ∀ E ∈ (rows G f s).tail, E.length ≤ d) :
-    hittingSetFPTSteps k ((privateData% PrecedentLean.DeadlockEscapeFPT solveRows) f s ((privateData% PrecedentLean.DeadlockEscapeFPT historyRows) G f s)) ≤ geomSum d k := by
+    hittingSetFPTSteps k ((privateRef% PrecedentLean.DeadlockEscapeFPT PrecedentLean.DeadlockEscapeFPT.solveRows) f s ((privateRef% PrecedentLean.DeadlockEscapeFPT PrecedentLean.DeadlockEscapeFPT.historyRows) G f s)) ≤ geomSum d k := by
   apply _root_.PrecedentLean.DeadlockEscapeFPT.legalReplyFPT_calls <;> assumption
 
 -- Source module: PrecedentLean.DeadlockEscapeFPT
