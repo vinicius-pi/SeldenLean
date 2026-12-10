@@ -1,0 +1,67 @@
+name: SeldenLean paranoid comparator qualification
+
+on:
+  push:
+    branches:
+      - ci/lean-blueprint-gates-20261210
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comparator:
+    name: Native Linux bwrap + Lean 4.35 paranoid comparator
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install distro-provided bubblewrap without policy changes
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap
+
+      - name: Preflight normal unprivileged Linux sandbox
+        run: |
+          bwrap --version
+          bwrap --unshare-all --ro-bind / / -- /bin/true
+
+      - name: Set up pinned Lean 4.35.0
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
+          test: false
+          lint: false
+          leanchecker: false
+
+      - name: Verify all six comparator executables
+        run: |
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.35.0"
+          for tool in python3 git bwrap lean lake leanexport; do
+            command -v "$tool"
+          done
+          lean --version
+
+      - name: Run existing 157-target paranoid comparator
+        run: |
+          python scripts/compare_statements.py --evidence-dir "$RUNNER_TEMP/selden-paranoid-$GITHUB_RUN_ID"
+
+      - name: Preserve bounded comparison diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selden-paranoid-diagnostics
+          path: |
+            ${{ runner.temp }}/selden-paranoid-${{ github.run_id }}/*.log
+            ${{ runner.temp }}/selden-paranoid-${{ github.run_id }}/commands.jsonl
+            ${{ runner.temp }}/selden-paranoid-${{ github.run_id }}/exports.json
+          if-no-files-found: ignore
+          retention-days: 7
