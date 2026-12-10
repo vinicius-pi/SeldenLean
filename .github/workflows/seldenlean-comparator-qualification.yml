@@ -45,6 +45,11 @@ jobs:
       - name: Verify all six comparator executables
         run: |
           test "$(cat lean-toolchain)" = "leanprover/lean4:v4.35.0"
+          # Elan exposes lean/lake proxies; leanexport ships in the selected
+          # toolchain's bin directory and is normally found through lake env.
+          toolchain_bin="$(dirname "$(elan which leanexport)")"
+          test -x "$toolchain_bin/leanexport"
+          export PATH="$toolchain_bin:$PATH"
           for tool in python3 git bwrap lean lake leanexport; do
             command -v "$tool"
           done
