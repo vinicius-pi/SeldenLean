@@ -1,0 +1,61 @@
+name: SeldenLean proof and publication gates
+
+on:
+  push:
+    branches:
+      - ci/lean-blueprint-gates-20261210
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seldenlean-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean-blueprint-links:
+    name: Lean 4.35 / 105+157 Blueprint / generated links
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Verify pinned Lean toolchain
+        shell: bash
+        run: test "$(cat lean-toolchain)" = "leanprover/lean4:v4.35.0"
+
+      - name: Build and test public release library
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
+          test: true
+          lint: false
+          leanchecker: false
+
+      - name: Verify optional Blueprint and render references
+        run: python3 scripts/build_blueprint.py --output site/SeldenLean
+
+      - name: Check generated Blueprint links
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: --root-dir "$(pwd)" --no-progress 'site/SeldenLean/*.html'
+          fail: true
+          failIfEmpty: true
+
+  secret-scan:
+    name: Scan repository history for secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
