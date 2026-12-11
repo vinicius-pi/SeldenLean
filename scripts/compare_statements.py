@@ -130,7 +130,12 @@ def main():
                         help="local supplementary check on systems without bubblewrap")
     parser.add_argument("--evidence-dir", type=Path, metavar="NEW_DIRECTORY",
                         help="retain challenge sources, raw exports, commands, logs and hashes")
+    parser.add_argument("--require-clean", action="store_true",
+                        help="require the same clean Git checkout before and after comparison")
     args = parser.parse_args()
+    initial_git = git_provenance() if args.require_clean else None
+    if initial_git is not None and (not initial_git.get("git_available") or initial_git.get("dirty")):
+        parser.error("--require-clean needs a clean Git checkout")
     evidence = args.evidence_dir.resolve() if args.evidence_dir else None
     if evidence:
         if evidence.is_relative_to(ROOT):
@@ -169,6 +174,8 @@ def main():
         if args.inadvisably_no_sandbox:
             command.append("--inadvisably-no-sandbox")
         run_step("comparison", command, ROOT, evidence)
+        if initial_git is not None and git_provenance() != initial_git:
+            raise RuntimeError("Git checkout changed during comparison")
 
 
 if __name__ == "__main__":

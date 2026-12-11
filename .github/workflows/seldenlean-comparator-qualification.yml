@@ -41,10 +41,12 @@ jobs:
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
         with:
           auto-config: false
-          build: true
+          build: false
           test: false
           lint: false
           leanchecker: false
+          use-github-cache: false
+          use-mathlib-cache: false
 
       - name: Verify all six comparator executables
         run: |
@@ -61,7 +63,7 @@ jobs:
 
       - name: Run existing 157-target paranoid comparator
         run: |
-          python scripts/compare_statements.py --evidence-dir "$RUNNER_TEMP/selden-paranoid-$GITHUB_RUN_ID"
+          python scripts/compare_statements.py --require-clean --evidence-dir "$RUNNER_TEMP/selden-paranoid-$GITHUB_RUN_ID"
 
       - name: Preserve bounded comparison diagnostics
         if: always()
@@ -74,3 +76,15 @@ jobs:
             ${{ runner.temp }}/selden-paranoid-${{ github.run_id }}/exports.json
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Preserve independently replayable comparison evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: selden-paranoid-replay
+          path: |
+            ${{ runner.temp }}/selden-paranoid-${{ github.run_id }}/challenge-source.zip
+            ${{ runner.temp }}/selden-paranoid-${{ github.run_id }}/challenge.ndjson
+            ${{ runner.temp }}/selden-paranoid-${{ github.run_id }}/solution.ndjson
+            ${{ runner.temp }}/selden-paranoid-${{ github.run_id }}/exports.json
+          if-no-files-found: error
+          retention-days: 90
