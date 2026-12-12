@@ -1,0 +1,11 @@
+'PrecedentLean.Trial.cost_collision' depends on axioms: [propext, Quot.sound]
+'PrecedentLean.Trial.reject_edits' depends on axioms: [propext, Quot.sound]
+'PrecedentLean.Trial.no_action' depends on axioms: [propext, Quot.sound]
+unextended: 22 edits, 22 profiles
+swap=false budget=0 result=none
+swap=false budget=1 result=some ([1], [0])
+swap=false budget=2 result=some ([1], [0])
+swap=true budget=0 result=none
+swap=true budget=1 result=none
+swap=true budget=2 result=some ([0, 1], [0])
+'PrecedentLean.Trial.aligned_threshold' depends on axioms: [propext, Quot.sound]

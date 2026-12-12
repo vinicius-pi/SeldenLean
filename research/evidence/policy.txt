@@ -1,0 +1,16 @@
+'PrecedentLean.CloudPolicy.checked_win' depends on axioms: [propext, Quot.sound]
+'PrecedentLean.CloudPolicy.two_round_win' depends on axioms: [propext, Quot.sound]
+'PrecedentLean.CloudPolicy.missing_reply' depends on axioms: [propext, Quot.sound]
+width 1 | worlds [false,true] | first filing Capture.probe
+observed P[1] -> live [false], append ruling, file Capture.pool[0]
+  observed P[0] -> live [false], docket sizes [14], target true
+observed D[1] -> live [true], append ruling, file Capture.pool[1]
+  observed P[0] -> live [true], docket sizes [14], target true
+accepted | missing reply rejected
+'PrecedentLean.RepairIndex.transport' depends on axioms: [propext, Quot.sound]
+'PrecedentLean.RepairIndex.menu_exact' depends on axioms: [propext, Quot.sound]
+'PrecedentLean.RepairIndex.goal_exact' depends on axioms: [propext, Quot.sound]
+'PrecedentLean.RepairIndex.reuse' depends on axioms: [propext, Quot.sound]
+'PrecedentLean.RepairIndex.verdict' depends on axioms: [propext, Quot.sound]
+'PrecedentLean.Trial.concrete' depends on axioms: [propext, Quot.sound]
+'PrecedentLean.Trial.eligible_exact' depends on axioms: [propext, Quot.sound]
