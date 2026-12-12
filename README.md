@@ -31,6 +31,14 @@ The default library (`PrecedentLean` / `PrecedentLean.ReleaseRoot`, 49 modules) 
 - **Optional historical Blueprint & Benchmarks (`Blueprint`)**: declared as a non-default library in `lakefile.toml`, `Blueprint.Inventory` imports 19 additional `PrecedentLean.*` modules (9 historical/extension modules and 10 benchmark modules under `PrecedentLean/Benchmarks/`), including 42 historical declarations that use `Classical.choice`. None of these 19 extra modules are built by default `lake build` or included in the 157-target comparator gate.
 - **Empirical replay (`applications/`)**: reproduces the ECtHR Article 6 cutoff and signed-mask sweep from pinned upstream annotations. [Research notes](docs/research-notes.md) · [Article 6 reproduction](applications/README.md)
 
+## Optional research
+
+[Selden I](research/README.md) proves when a strategy can be reused after record edits.
+[Selden II](research/II/README.md) decides whether two histories admit the same
+certificates at a fixed horizon and produces a witness when they differ.
+Both experiments live outside the default build and the 157-target comparator.
+See the [review guide](docs/selden-campaigns.md) for checks and archive provenance.
+
 ## Reference catalogue
 
 The optional `Blueprint` library traces 105 declarations across the extended module graph (19 modules beyond `PrecedentLean.ReleaseRoot`, including the 10 `PrecedentLean/Benchmarks/*` modules). Its two rendered indexes explicitly segregate that historical catalogue—including the 42 declarations that depend on `Classical.choice`—from the 157-target `ReleaseRoot` portfolio gated to `{propext, Quot.sound}`. Build the optional target and generate both pages with `python scripts/build_blueprint.py --output site/SeldenLean`, then open `site/SeldenLean/index.html`. Default `lake build` and `compare_statements.py` omit `Blueprint`, the 10 benchmark modules, and the HTML renderer.
