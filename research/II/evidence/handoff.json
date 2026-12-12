@@ -1,0 +1,30 @@
+{
+  "revisions": {
+    "SeldenLean": "4fb3d0a1056180f3682c166888ce7f63c4ec52eb",
+    "deep-mason": "26f5158197aa1912494478e595b76a288318e311",
+    "DeepLodge": "b6702d5fe57ff2201f072fcfa074bc1f983b3fbe"
+  },
+  "scope": "local commands only",
+  "cases": [
+    {
+      "case": "valid",
+      "status": "WAITING_REVIEW",
+      "exit": 0,
+      "tree": "3bb2fe03bee3dc8adf541c491744b6228637017d3ef3de53db8e60ef6b663f81",
+      "policy": "POLICY_ONLY",
+      "stdout_rejected": "EMPIRICAL_TRUTH",
+      "source_clean": true,
+      "candidate_sha256": "4e47319689328d0699753b47ebee3b7ab1444f5ef6f13b12bb77c01f6318b987"
+    },
+    {
+      "case": "invalid",
+      "status": "BLOCKED_LOCAL_STATE",
+      "exit": 1,
+      "tree": "1ce51b6cb2e2ea34805df4ad01e3b4934412ea8bd807d72d3c0dd5b1093c99e2",
+      "policy": "POLICY_ONLY",
+      "stdout_rejected": "EMPIRICAL_TRUTH",
+      "source_clean": true,
+      "candidate_sha256": "a0b1060fb64f517f34100c0be6b42e0ae2085b1c663afa2c0b9545f197615d0a"
+    }
+  ]
+}

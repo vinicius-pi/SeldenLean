@@ -1,0 +1,2 @@
+Fresh build, original test suite, identical export and matching outputs on both checks
+The data-only repair export also matched byte for byte.

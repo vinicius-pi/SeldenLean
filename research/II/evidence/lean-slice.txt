@@ -1,0 +1,8 @@
+same winner, separated: sign=true left=false right=true
+filing=[{ id := 0, side := PrecedentLean.Side.plaintiff },
+ { id := 1, side := PrecedentLean.Side.plaintiff },
+ { id := 0, side := PrecedentLean.Side.defendant },
+ { id := 1, side := PrecedentLean.Side.defendant }], columns=[P[0], P[0]]
+width two, 64 ordered comparisons, 42 separators replayed
+duplicates, malformed advice, stale repair and deadlock passed
+23544 Lean representative pairs matched Rust labels, 15780 missing rows rejected on original polarity

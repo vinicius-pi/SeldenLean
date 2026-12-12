@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selden II · Inspect a public repair</title>
+<style>
+*{box-sizing:border-box} body{background:#f5f4ed;color:#142f35;font:16px/1.45 system-ui,sans-serif;margin:0}main{max-width:980px;margin:auto;padding:30px 4vw}
+header{border-top:4px solid #174b51;padding:18px 0;letter-spacing:2px;font-weight:bold;font-size:12px}
+h1,h2{font:normal 2.6rem/1.15 Georgia,serif;margin:14px 0}h2{font-size:1.65rem} p{max-width:77ch;margin:12px 0}
+section{border:1px solid #c4cfc8;padding:18px;margin-top:20px;background:#fffefa;border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
+select,button{background:white;color:#164f53;border:1px solid #709490;padding:9px;font:inherit;border-radius:4px}button{cursor:pointer}button:hover{background:#cce7dd}
+table{font-size:14px;border-spacing:4px;width:100%;text-align:center}
+th,td{font-variant-numeric:tabular-nums;padding:7px 3px}td{background:#e8ede9;color:#687672;border-radius:3px}
+td.on{background:#22565c;color:white}td.gain{background:#ffd889;color:#493609;font-weight:bold}
+small{color:#446264}pre{font-size:12px;padding:12px;background:#eef3ee;max-height:340px;overflow:auto}
+strong{color:#16594d}.scroll{overflow:auto}summary{cursor:pointer;font-weight:bold;margin:8px 0}
+@media(max-width:620px){.grid{display:block}h1{font-size:2rem}table{font-size:12px}section{padding:9px}}
+</style>
+<main><header>SELDEN II &nbsp; / &nbsp; FINITE GAMES</header>
+<h1>Different histories, identical advice</h1>
+<p>Choose a public repair. Each deleted key unlocks a reply in one reading. The other readings already cover every reply the strategy needs to handle.</p>
+<nav><label>Fresh factors <select id="size"><option>2</option><option>4</option><option>6</option><option selected>8</option></select></label>
+<label>Repair <select id="edit"></select></label>
+<button id="next">Next repair →</button></nav>
+<section><h2 id="heading"></h2><p id="key"></p>
+<div class="scroll"><table id="matrix"></table></div>
+<small>Rows are readings after observing P1. Columns are fresh replies to filing 0. A gold + marks a permission gained by deletion. A dark dot marks an existing permission. P0 remains available in every row.</small>
+<p id="counts"></p></section>
+<div class="grid">
+<section><h2>Two rounds win</h2><p>File the probe first. Its public ruling fixes the continuation for every surviving reading.</p><div id="policy"></div></section>
+<section><h2>One round loses</h2><p>A refutation gives one adverse public reply for every possible first filing. The target remains unmet.</p><div id="refute"></div></section>
+</div>
+<section><details><summary>Inspect the literal certificates and source records</summary><small>A factor is [id, side]. A case is [name, facts, ratio, side]. Plaintiff is side 0. Books are indexed by world and key, before deletion.</small><pre id="source"></pre></details></section>
+<p><small>Generated synthetic histories · Width one · Same target and action pool within each size · All listed repairs compared with the first by the Lean equivalence decision at horizons one and two. The page displays data from the run. It does not execute a proof kernel.</small></p>
+</main>
+<script>
+const data=/*REPAIRS*/;
+const el=id=>document.getElementById(id), show=(id,value)=>el(id).textContent=value;
+const factor=([i,s])=>(s?'D':'P')+i, caseLabel=c=>c[2].map(factor).join('+');
+const action=(g,f)=>['Probe','Filing 0','Filing 1'][g.pool.findIndex(t=>JSON.stringify(t)===JSON.stringify(f))];
+function draw(){
+ const g=data.find(row=>row.factors===Number(el('size').value)),index=Number(el('edit').value);
+ const e=g.repairs[index], atoms=g.target.slice(2).map(factor);
+ show('heading',g.repairs.length+' profiles share one certificate class');
+ show('key','Delete keys '+e.delete.join(', ')+' · Total cost '+e.cost);
+ const totals=atoms.map(()=>0);
+ let body='<tr><th>Reading</th>'+atoms.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+ for(let w=1;w<g.worlds.length;w++){
+  const denied=g.books[w].filter(c=>c[3]===1&&caseLabel(c)==='D10').flatMap(c=>c[1].map(factor));
+  body+='<tr><th>'+(w===1?'Variable':'Fixed '+(w-2))+'</th>';
+  atoms.forEach((atom,i)=>{
+   const extra=w===1&&e.delete.includes(12+i), enabled=extra||!denied.includes(atom);
+   totals[i]+=Number(enabled);
+   body+='<td class="'+(extra?'gain':enabled?'on':'')+'">'+(extra?'+':enabled?'●':'–')+'</td>';
+  });
+  body+='</tr>';
+ }
+ el('matrix').innerHTML=body+'<tr><th>Count</th>'+totals.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+ show('counts','Sorted counts  ·  '+totals.sort((a,b)=>a-b).join('  ·  ')+'. Different sorted counts rule out a relabelling of the rows and columns.');
+ el('policy').innerHTML=g.strategy2[0][1].map(([r,a])=>'<p><strong>'+caseLabel(r)+' → '+action(g,a[0][0])+'</strong><br>'+a[0][1].length+' covered replies</p>').join('');
+ el('refute').innerHTML=g.refutation1.map(([f,a])=>'<p><strong>'+action(g,f)+' → '+caseLabel(a[0][0])+'</strong></p>').join('');
+ show('source',JSON.stringify({...g,repairs:[e]},null,2));
+}
+function load(){
+ const g=data.find(row=>row.factors===Number(el('size').value));
+ el('edit').innerHTML=g.repairs.map((_,i)=>'<option value="'+i+'">'+(i+1)+' of '+g.repairs.length+'</option>').join('');
+ el('edit').value='0'; draw();
+}
+el('size').onchange=load;el('edit').onchange=draw;
+el('next').onclick=()=>{el('edit').value=String((Number(el('edit').value)+1)%el('edit').options.length);draw()};
+load();
+</script></html>
