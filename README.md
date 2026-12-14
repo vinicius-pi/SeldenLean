@@ -12,6 +12,8 @@ Capstone defines docket `Consistent` directly by pairwise non-conflict between o
 
 ## One filing, three thresholds
 
+[Try all 16 choices in the five-case example](https://vinicius-pi.github.io/seldenlean.html). Set aside the same cases under both readings and see which factors a common ruling still needs. The page illustrates [the Lean proof](PrecedentLean/RestorationSharp.lean#L168-L183) with *q* = 2, *k* = 1 and *m* = 2.
+
 Consider two readings, a base width of one, and a budget of at most two shared deletions. The sharp restoration theorem constructs a single family of histories and a single filing for which the following minima hold simultaneously.
 
 | Maximum shared deletions | Least width of a common plaintiff ruling |
