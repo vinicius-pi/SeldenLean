@@ -1,45 +1,53 @@
 # SeldenLean
 
-Two readings of the same precedent can agree on its outcome and stated ratio while disagreeing on which pro-side facts the historical record established. Suppose the record admits several such readings and the next ruling must stand under every one. In this model, the *q*-fold blowup in common ruling width comes from **record/fact uncertainty across readings** (`PrecedentLean.UniformDeletion`), not from ratio ambiguity ("supporting its outcome for different reasons"): when readings agree on which pro-side facts each aligned precedent contained, `shared_pro_facts_collapse` (`PrecedentLean.StructuralDichotomies.shared_restore`) collapses the restoration bound from *k + qm* to *k + m*, independent of the reading count *q*. The tradeoff shifts again when one shared historical deletion must apply across all readings, or when asking a test question appends the court's reply to the docket as binding precedent.
+Two readers agree the defense won five cases. They disagree about the facts. A new ruling for the plaintiff must work under both readings. **Which two cases would you set aside?**
 
-SeldenLean studies these finite constructions in a model of precedent derived from John Horty’s work. A filing supplies factors for two sides. A ruling selects one side and cites a nonempty list of supporting factors. Its **width** is the length of that list. A ruling is common to a family of readings when the very same ruling is legal in each one.
+[Try the five cases](https://seldenlean.tech/#workbench) · [Read the six proofs](https://seldenlean.tech/#capstone) · [Explore the Article 6 records](https://seldenlean.tech/#article-6) · [Reproduce the checks](#reproduce-the-checks)
 
-## Start here: six-statement Capstone
-
-For a self-contained entry point, start with [`vinicius-pi/PrecedentLean-Capstone`](https://github.com/vinicius-pi/PrecedentLean-Capstone) (frozen parentless commit `31aba54`). Rather than claiming deep asymptotic complexity theorems, Capstone isolates **six verified sharp constructions** on chronologically realizable dockets: a single-deletion width-*n* discontinuity, the *k + qm* restoration upper bound, a matching *k + q(m − d)* sharp frontier, the *k + m* collapse under shared pro-side facts, an eligibility counterexample to greedy gap-frequency selection, and a two-round probe information/commitment inversion.
-
-Capstone defines docket `Consistent` directly by pairwise non-conflict between opposite-outcome cases so its standalone specification stays compact. In this library, that pairwise predicate is proved logically equivalent to Horty’s quantified `BaseOrder` priority-order consistency via `PrecedentLean.inconsistent_iff_pairwise_conflict` (in `PrecedentLean/ReasonModel.lean`).
+SeldenLean formalizes a model of precedent in Lean 4. A filing supplies factors for two sides. A ruling chooses a side and cites a nonempty list of supporting factors. Its *width* is the length of that list. A common ruling must be legal in every reading of the record.
 
 ## One filing, three thresholds
 
-[Try all 16 choices in the five-case example](https://vinicius-pi.github.io/seldenlean.html). Set aside the same cases under both readings and see which factors a common ruling still needs. The page illustrates [the Lean proof](PrecedentLean/RestorationSharp.lean#L168-L183) with *q* = 2, *k* = 1 and *m* = 2.
+Each column below is a past defense win. Each letter is a factor that distinguishes the new filing from that case in one reading. For example, K1 requires B under the first reading and C under the second. A common ruling must cite both while K1 stands.
 
-Consider two readings, a base width of one, and a budget of at most two shared deletions. The sharp restoration theorem constructs a single family of histories and a single filing for which the following minima hold simultaneously.
+| Reading | K1 | K2 | K3 | K4 | K5 |
+| --- | --- | --- | --- | --- | --- |
+| First | B | D | A | A | A |
+| Second | C | E | A | A | A |
 
-| Maximum shared deletions | Least width of a common plaintiff ruling |
-|---:|---:|
-| 0 | 5 |
-| 1 | 3 |
-| 2 | 1 |
+A case may be set aside only if the opposing side won in every reading. The same cases must go in both readings. All five are eligible here.
 
-The middle row makes two claims. With a budget of one, there is a choice of deletion and a three-citation ruling that works under both readings. Every plaintiff ruling of width at most two fails, whichever eligible deletion is chosen. The filing and the histories stay fixed as the budget changes. A deletion removes the same record key across readings, and the key must have an adverse outcome in every reading.
+| Maximum cases set aside | One best choice | Factors still needed | Minimum width |
+| ---: | --- | --- | ---: |
+| 0 | None | A, B, C, D, E | 5 |
+| 1 | K1 | A, D, E | 3 |
+| 2 | K1 and K2 | A | 1 |
 
-For positive reading count *q* and base width *k*, the construction realizes the minimum *k + q(m − d)* for each budget *d* from zero to *m*. Other families can require fewer citations—in particular, *k + m* whenever pro-side historical facts are shared across readings. The [research notes](docs/research-notes.md) give the hypotheses behind the general upper bound, the shared-fact collapse, the deletion and probe counterexamples, and the scope of the empirical results.
+Set aside K1 and K3 instead and the ruling still needs three factors. Set aside K3 and K4 and it needs all five. The last column gives the minimum **over choices**. [Inspect the construction](PrecedentLean/RestorationSharp.lean#L7-L38) and the [sharp bound](PrecedentLean/RestorationSharp.lean#L168-L184).
+
+For *q* readings and base width *k*, both positive, one family attains *k + q(m − d)* for every deletion budget *d* from zero to *m*. Here *q* = 2, *k* = 1 and *m* = 2. If the readings agree on the facts favoring the requested side at each case and an unedited ruling exists, restoring *m* cases to a ruling of width *k* [costs at most *m* additional factors](PrecedentLean/StructuralDichotomies.lean#L249-L275). Agreement on the winner and the reasons cited can still leave those facts in dispute.
+
+## Three results to check
+
+- **Can a score miss a good tradeoff?** In a [triangle](PrecedentLean/GraphRepair.lean#L309-L334) the three efficient pairs of width and deletion budget are (1, 3), (2, 2) and (3, 0). No positive integer weights on these costs select (2, 2), even allowing ties.
+- **Can equally informative questions leave different options?** In [this construction](PrecedentLean/StructuralDichotomies.lean#L985-L1013) either first filing identifies the reading. Under the same width limit, every reply to one filing leaves a legal reply to the next query. Every reply to the other filing rules it out. The first reply enters the record.
+- **Can there be zero conflicts and still be unavoidable errors?** Among 695 annotated European Court of Human Rights Article 6 records, a three-quarter vote cutoff leaves 133 with no factors. Of these, 71 carry one label and 62 the other. A rule using only the two retained factor sets must give these records the same answer. That explains 62 of the 67 minimum in-sample errors. The [conflict test](applications/article6.py#L44-L85) finds zero. It requires both records to contain factors of both signs. Empty records can never conflict under this test, yet they can force label errors. [Reproduce the data analysis](applications/README.md). These counts describe the sample and do not establish predictive accuracy on new cases.
+
+<a id="start-here-six-statement-capstone"></a>
 
 ## Where the work lives
 
-The default library (`PrecedentLean` / `PrecedentLean.ReleaseRoot`, 49 modules) contains a verified portfolio of 157 target theorems whose transitive axioms are confined to `{propext, Quot.sound}`. Other declarations in the same modules use `Classical.choice`, including `PrecedentLean.required_iff_empty_differences` and `PrecedentLean.ProceduralBounds.BK19a_ordinary`. The full list is in `comparator.json`. The transitive axiom check is in `PrecedentLeanTest/Portfolio.lean`.
+| Source | Scope |
+| --- | --- |
+| [Default library](PrecedentLean/ReleaseRoot.lean) | 49 modules. The comparator checks [157 named targets](comparator.json) with independently stated signatures. The [axiom check](PrecedentLeanTest/Portfolio.lean) confines their transitive dependencies to `propext` and `Quot.sound`. |
+| [Standalone Capstone](https://github.com/vinicius-pi/PrecedentLean-Capstone/tree/31aba54) | Six constructions with their own specification and Linux verification receipt. The library proves the [equivalence](PrecedentLean/ReasonModel.lean#L43) between the pairwise conflict test and inconsistency in Horty’s priority order. |
+| [Optional Blueprint](Blueprint/inventory.json) | 105 historical entries across a graph with 19 extra modules, including ten benchmark modules. Of these entries, 42 depend on `Classical.choice`. The default build and comparator omit the extra modules. |
 
-- **Optional historical Blueprint & Benchmarks (`Blueprint`)**: declared as a non-default library in `lakefile.toml`, `Blueprint.Inventory` imports 19 additional `PrecedentLean.*` modules (9 historical/extension modules and 10 benchmark modules under `PrecedentLean/Benchmarks/`), including 42 historical declarations that use `Classical.choice`. None of these 19 extra modules are built by default `lake build` or included in the 157-target comparator gate.
-- **Empirical replay (`applications/`)**: reproduces the ECtHR Article 6 cutoff and signed-mask sweep from pinned upstream annotations. [Research notes](docs/research-notes.md) · [Article 6 reproduction](applications/README.md)
-
-## Reference catalogue
-
-The optional `Blueprint` library traces 105 declarations across the extended module graph (19 modules beyond `PrecedentLean.ReleaseRoot`, including the 10 `PrecedentLean/Benchmarks/*` modules). Its two rendered indexes explicitly segregate that historical catalogue—including the 42 declarations that depend on `Classical.choice`—from the 157-target `ReleaseRoot` portfolio gated to `{propext, Quot.sound}`. Build the optional target and generate both pages with `python scripts/build_blueprint.py --output site/SeldenLean`, then open `site/SeldenLean/index.html`. Default `lake build` and `compare_statements.py` omit `Blueprint`, the 10 benchmark modules, and the HTML renderer.
+The axiom guarantee follows the list of targets. Other declarations in the default modules, including `PrecedentLean.required_iff_empty_differences` and `PrecedentLean.ProceduralBounds.BK19a_ordinary`, use `Classical.choice`.
 
 ## Reproduce the checks
 
-From the repository root with Python 3.11 or later and the Lean toolchain in `lean-toolchain` on PATH:
+Use the [pinned Lean toolchain](lean-toolchain) and Python 3.11 or later. Run these commands from the repository root. The final command requires Linux with a working bubblewrap sandbox.
 
 ```sh
 lake build
@@ -47,6 +55,16 @@ lake test
 python scripts/compare_statements.py
 ```
 
-The last command requires Linux with working bubblewrap. It elaborates the independently stated signatures in a temporary challenge tree, exports both declaration closures, and invokes the paranoid comparator. The permanent solution and test sources contain the proofs. All 157 compared targets in `PrecedentLean.ReleaseRoot` collectively use only the axioms `propext` and `Quot.sound`. A downstream Lean file can import the default library with `import PrecedentLean`.
+The comparator elaborates the independent signatures in a temporary challenge tree, exports both declaration closures and compares them. Import the default library with `import PrecedentLean`.
 
-The standalone six-statement [`PrecedentLean-Capstone`](https://github.com/vinicius-pi/PrecedentLean-Capstone) (`31aba54`) carries its own frozen source and Linux verification receipt; flagship receipts identify the exact source commit and tree, exports, and checker modes to which they apply. Vinícius M. Pimenta directs the project, with AI assistance in formalization, testing, and documentation.
+### Reference catalogue
+
+To render the optional [reference catalogue](Blueprint/inventory.json), run `python scripts/build_blueprint.py --output site/SeldenLean` and open `site/SeldenLean/index.html`.
+
+## Background and citation
+
+The model draws on John F. Horty and Trevor J. M. Bench-Capon’s [A factor-based definition of precedential constraint](https://link.springer.com/article/10.1007/s10506-012-9125-8). The [research notes](docs/research-notes.md) give the assumptions behind the constructions and the limits of the formalization.
+
+Vinícius M. Pimenta directs the project. [Authorship and tools](docs/research-notes.md#L50)
+
+[Cite the software](CITATION.cff) · [Apache 2.0](LICENSE) · [Contact](https://seldenlean.tech/#contact)
