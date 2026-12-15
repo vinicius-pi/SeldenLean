@@ -329,7 +329,9 @@ theorem triangle_frontier (k m : Nat) :
     · exact ⟨[0,1],by decide,cap,cost⟩
     · exact ⟨[0,1,2],by decide,cap,Nat.zero_le _⟩
 
-/-- Positive weights cannot select the middle nondominated triangle budget even allowing ties. -/
+/-- Arithmetic for the triangle example: for natural `a` and positive `b`, the cost
+`2*a+2*b` of budget (2, 2) is never at most both `a+3*b` and `3*a`. The link to
+`triangle_frontier` and to weighted selection is not formalized. -/
 theorem unsupported_middle (a b : Nat) (hb : 0 < b) :
     ¬ (2*a+2*b ≤ a+3*b ∧ 2*a+2*b ≤ 3*a) := by omega
 
