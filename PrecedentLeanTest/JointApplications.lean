@@ -4,7 +4,10 @@ import PrecedentLeanTest.UnifiedPremises
 
 /-! Closed applications to specific data exercise the conditional statements.
 The restoration examples use a single family for agreement, edited feasibility
-and unedited feasibility. No instance assumes a target conclusion. -/
+and unedited feasibility. The `shared_restore` and `one_delete_at_one` examples
+take their finiteness premise from `strict_shared_restoration.2.2.2`, which is
+the width-2 conclusion itself, on a family whose readings coincide. They check
+that the statements apply. They do not exercise the bound on distinct readings. -/
 
 namespace PrecedentLeanTest
 open PrecedentLean

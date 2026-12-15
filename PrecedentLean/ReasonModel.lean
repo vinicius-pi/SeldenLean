@@ -36,9 +36,14 @@ private theorem mem_forSide {X : Scenario α} {s : Side} {f : Factor α} :
   simp [Scenario.forSide]
 
 /--
-  Core Equivalence Theorem:
-  Quantified inconsistency over all reason subsets U, V is logically equivalent
-  to an O(|Γ|²) decidable pairwise check across cases in Γ.
+  Bridge lemma: a case base is inconsistent in the priority-order sense
+  (`Inconsistent`, quantified over reasons `U`, `V`) iff two of its cases satisfy
+  `PairwiseConflict`. The forward direction projects the two `CaseOrder`
+  witnesses. The backward direction takes `U := c₂.ratio` and `V := c₁.ratio`.
+  The pairwise test follows Horty (2011). No complexity bound is formalized.
+  The library proves hitting-set and certificate constructions on purpose-built
+  dockets. This lemma links them to Horty's definition. It is not a general law
+  of legal reasoning.
 -/
 theorem inconsistent_iff_pairwise_conflict (Γ : CaseBase α) :
     Inconsistent Γ ↔ ∃ c₁ ∈ Γ, ∃ c₂ ∈ Γ, PairwiseConflict c₁ c₂ := by
