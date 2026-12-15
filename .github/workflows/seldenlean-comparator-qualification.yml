@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - ci/lean-blueprint-gates-20261210
   pull_request:
     branches:
       - main
