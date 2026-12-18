@@ -3,7 +3,7 @@ from hashlib import sha256
 from itertools import combinations, groupby, product
 from pathlib import Path
 import json
-from . import s3
+from . import provenance, s3
 from .corpus import PINNED_COMMIT, load_real_echr_corpus, encode_cases_at_tau, read_pinned_blob
 from .dates import parse_metadata, family_ids
 from .census import CENSUS, load_census
@@ -223,8 +223,7 @@ def audit(repo):
         sensitivity[str(threshold)] = docket(all_rows)
     return dict(formation_and_labels=labels, comparison_interface=interactive, ratio_indeterminacy=ambiguity, vote_threshold_sensitivity=sensitivity, schema=1, upstream_commit=PINNED_COMMIT, corpus=prov, corpus_blob_sha256=blobs,
         corpus_manifest_sha256=digest(json.dumps(blobs,sort_keys=True,separators=(',',':')).encode()),
-        local_inputs_sha256={p.relative_to(ROOT).as_posix():digest(p.read_bytes()) for p in
-        [Path(__file__).resolve(),CENSUS,HUDOC,s3.CORE_PATH]}, factor_order=schema.intermediates,
+        **provenance.report_fields(), factor_order=schema.intermediates,
         projection=[
         "Non-violation = formal plaintiff, violation = formal defendant, following the pinned encoder.",
         "Vote threshold 75% of positive, negative and none total; ties, missing and below threshold give no signed atom. Index is the original intermediate position. No fallback.",
