@@ -7,6 +7,18 @@ from . import spectrum as base
 
 
 ROOT = Path(__file__).resolve().parents[1]
+INPUT_SHA256_CONVENTION = ("Exact bytes for Python sources, JSON inputs and upstream Git blobs, "
+                           "as in spectrum.json. The repository checks text out with LF.")
+
+
+def input_files():
+    """Every local file that shapes either report: the replay package, its driver, the inputs."""
+    return sorted({*(ROOT / "replay").glob("*.py"), ROOT / "reproduce.py",
+                   base.CENSUS, base.HUDOC, base.s3.CORE_PATH})
+
+
+def input_sha256(paths):
+    return {p.resolve().relative_to(ROOT).as_posix(): base.digest(p.read_bytes()) for p in paths}
 
 
 def threshold_summary(cases):
@@ -137,13 +149,8 @@ def audit(repo, reference):
     pairs = {(1<<a)|(1<<b) for a,b in combinations(range(len(schema.intermediates)),2)}
     if (len(pairs),len(eligible),len(pairs-eligible),len(triples))!=(153,118,35,5):
         raise ValueError("unexpected mask census")
-    inputs=[base.CENSUS,base.HUDOC,base.s3.CORE_PATH,Path(__file__),Path(base.__file__),
-            ROOT/"replay/corpus.py",ROOT/"replay/s3.py"]
     return dict(commit=base.PINNED_COMMIT,manifest_sha256=manifest,blobs=blobs,
-        input_sha256_convention="Python sources use UTF-8 with canonical LF. JSON inputs and upstream Git blobs use exact bytes.",
-        input_sha256={p.resolve().relative_to(ROOT).as_posix():base.digest(
-            p.read_text(encoding="utf8").encode("utf8") if p.suffix == ".py" else p.read_bytes())
-            for p in inputs},
+        input_sha256_convention=INPUT_SHA256_CONVENTION,input_sha256=input_sha256(input_files()),
         thresholds=table,threshold_rule="All observed vote fractions, including none votes and zero. Use the pinned positive/negative tie and majority rule at the exact rational cutoff.",
         width_convention=reference["projection"][4:6],
         minority_unit="Count of errors on 695 labeled rows under the best deterministic classifier of signed P/D masks alone.",
