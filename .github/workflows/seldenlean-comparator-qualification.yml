@@ -60,6 +60,9 @@ jobs:
           done
           lean --version
 
+      - name: Run comparator jail and replay-input unit tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+
       - name: Run existing 157-target paranoid comparator
         run: |
           python scripts/compare_statements.py --require-clean --evidence-dir "$RUNNER_TEMP/selden-paranoid-$GITHUB_RUN_ID"
@@ -87,3 +90,7 @@ jobs:
             ${{ runner.temp }}/selden-paranoid-${{ github.run_id }}/exports.json
           if-no-files-found: error
           retention-days: 90
+
+      - name: Negative control - jailed hostile solution is rejected
+        # Explicit selection: the unsandboxed hostile control is deliberately not run in CI.
+        run: python3 tests/e2e_comparator.py Comparator.test_jailed_hostile_solution_is_rejected_by_statement -v
