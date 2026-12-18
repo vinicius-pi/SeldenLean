@@ -1,24 +1,11 @@
 from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import combinations
-from pathlib import Path
 import json
-from . import spectrum as base
+from . import provenance, spectrum as base
 
 
-ROOT = Path(__file__).resolve().parents[1]
-INPUT_SHA256_CONVENTION = ("Exact bytes for Python sources, JSON inputs and upstream Git blobs, "
-                           "as in spectrum.json. The repository checks text out with LF.")
-
-
-def input_files():
-    """Every local file that shapes either report: the replay package, its driver, the inputs."""
-    return sorted({*(ROOT / "replay").glob("*.py"), ROOT / "reproduce.py",
-                   base.CENSUS, base.HUDOC, base.s3.CORE_PATH})
-
-
-def input_sha256(paths):
-    return {p.resolve().relative_to(ROOT).as_posix(): base.digest(p.read_bytes()) for p in paths}
+CORPUS_MANIFEST_SHA256 = "30cbb07e425e139c4d0eac3a4d0ac18fca3ae2fe087c9d3c7f91f200a3ca01e0"
 
 
 def threshold_summary(cases):
@@ -123,7 +110,7 @@ def audit(repo, reference):
     blobs = {p:base.digest(base.read_pinned_blob(repo,base.PINNED_COMMIT,p))
              for p in reference["corpus_blob_sha256"]}
     manifest = base.digest(json.dumps(blobs,sort_keys=True,separators=(",",":")).encode())
-    if manifest != "30cbb07e425e139c4d0eac3a4d0ac18fca3ae2fe087c9d3c7f91f200a3ca01e0":
+    if manifest != CORPUS_MANIFEST_SHA256:
         raise ValueError("unexpected corpus manifest")
     meta, missing = base.parse_metadata(json.loads(base.HUDOC.read_bytes()),[c.case_id for c in raw],prov)
     if missing:
@@ -151,7 +138,7 @@ def audit(repo, reference):
     if (len(pairs),len(eligible),len(pairs-eligible),len(triples))!=(153,118,35,5):
         raise ValueError("unexpected mask census")
     return dict(commit=base.PINNED_COMMIT,manifest_sha256=manifest,blobs=blobs,
-        input_sha256_convention=INPUT_SHA256_CONVENTION,input_sha256=input_sha256(input_files()),
+        **provenance.report_fields(),
         thresholds=table,threshold_rule="All observed vote fractions, including none votes and zero. Use the pinned positive/negative tie and majority rule at the exact rational cutoff.",
         width_convention=reference["projection"][4:6],
         minority_unit="Count of errors on 695 labeled rows under the best deterministic classifier of signed P/D masks alone.",
