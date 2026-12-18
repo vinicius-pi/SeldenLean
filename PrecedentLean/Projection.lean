@@ -976,7 +976,7 @@ private theorem not_survives_keepOutside_iff [DecidableEq α]
     have hmem : f.id ∈ H := hSub f.id (List.mem_map.mpr ⟨f, hf, rfl⟩)
     exact ((keepOutside_eq_true_iff H f.id).mp hkeep) hmem
 
-/-- 25. B.ASTRA.2 (a): Projected non-bindingness is equivalent to Horn closure over support blockers. -/
+/-- 25. Projected non-bindingness is equivalent to Horn closure over support blockers. -/
 theorem not_required_projected_iff_horn_closed [DecidableEq α]
     (Γ : CaseBase α) (X : Scenario α) (s : Side) (H : List α) :
     ¬ Required (projectCaseBase (keepOutside H) Γ) (projectScenario (keepOutside H) X) s ↔
@@ -1235,7 +1235,7 @@ private theorem hornClosureFuel_closed [DecidableEq α]
             simp [hTrue]
       exact ih (hornStep Γ X s H) (by omega)
 
-/-- 26. B.ASTRA.2 (b): For any left-hand witness `c_L`, `H_star := hornClosure Γ_R X s (supportBlockers c_L X)`
+/-- 26. For any left-hand witness `c_L`, `H_star := hornClosure Γ_R X s (supportBlockers c_L X)`
     is the unique inclusion-minimum deletion set containing `supportBlockers c_L X` that disables `Γ_R`;
     a distinguishing deletion set for `c_L` exists iff `c_L` survives `H_star`; and `H_star` minimizes every
     inclusion-isotone cost. -/
@@ -1308,7 +1308,7 @@ theorem hornClosure_sound_and_minimal [DecidableEq α]
         ((project_supports_iff_blockers_subset (keepOutside H) c_L X hS).mp hSupp)
     exact hIso H_star H (hMin H hBlkH hNotReq)
 
-/-- 27. B.ASTRA.2 case-base separation: a projection making `s` required by `Γ_L` but not `Γ_R`
+/-- 27. Case-base separation: a projection making `s` required by `Γ_L` but not `Γ_R`
     exists iff some `s`-precedent `c_L ∈ Γ_L` survives its Horn closure against `Γ_R`. -/
 theorem hornClosure_distinguishes_caseBases [DecidableEq α]
     (Γ_L Γ_R : CaseBase α) (X : Scenario α) (s : Side) :
