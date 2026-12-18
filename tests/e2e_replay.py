@@ -36,6 +36,24 @@ SPECTRUM_V030_LOCAL_INPUTS = {
 }
 SENSITIVITY_V030_CORE_SHA256 = "f106fa898d52384f8c20e43a623f3ef728c92971e8768c665cfde432f7bf6b28"
 PROVENANCE = {"input_sha256", "input_sha256_convention"}
+# The expected inventory, spelled out so it does not depend on the code that writes the reports.
+EXPECTED_INPUTS = (
+    "article6-inputs.json", "inputs/checksums.json", "inputs/hudoc-index.json",
+    "inputs/s3-census.json", "inputs/triple-cores.json", "replay/__init__.py", "replay/census.py",
+    "replay/corpus.py", "replay/cutoffs.py", "replay/dates.py", "replay/provenance.py",
+    "replay/relations.py", "replay/s3.py", "replay/spectrum.py", "reproduce.py")
+
+
+def independent_inputs():
+    return {name: hashlib.sha256((APPS / name).read_bytes()).hexdigest() for name in EXPECTED_INPUTS}
+
+
+def provenance_problems(report):
+    """Differences between a report's recorded digests and a direct hash of every expected file."""
+    recorded, wanted = report.get("input_sha256", {}), independent_inputs()
+    return sorted([f"missing {k}" for k in wanted.keys() - recorded.keys()]
+                  + [f"extra {k}" for k in recorded.keys() - wanted.keys()]
+                  + [f"wrong {k}" for k in wanted.keys() & recorded.keys() if wanted[k] != recorded[k]])
 
 
 def core_sha256(report, drop):
@@ -89,6 +107,48 @@ class Replay(unittest.TestCase):
             self.assertNotIn("local_inputs_sha256", report)
         self.assertEqual(set(expected["input_sha256"]),
                          {p.resolve().relative_to(APPS).as_posix() for p in provenance.input_files()})
+
+    def test_both_reports_match_an_independent_hash_of_every_expected_file(self):
+        self.assertEqual(
+            set(EXPECTED_INPUTS),
+            {p.resolve().relative_to(APPS).as_posix() for p in provenance.input_files()})
+        for report in (self.spectrum, self.sensitivity):
+            self.assertEqual(report["input_sha256"], independent_inputs())
+            self.assertEqual(provenance_problems(report), [])
+        self.assertEqual(self.spectrum["input_sha256_convention"],
+                         self.sensitivity["input_sha256_convention"])
+        self.assertIn("exact file bytes", self.spectrum["input_sha256_convention"])
+
+    def test_the_independent_provenance_check_rejects_provenance_mutations(self):
+        digest = "input_sha256"
+        for report in (self.spectrum, self.sensitivity):
+            replaced = json.loads(json.dumps(report))
+            replaced[digest]["replay/relations.py"] = "0" * 64
+            self.assertEqual(provenance_problems(replaced), ["wrong replay/relations.py"])
+            deleted = json.loads(json.dumps(report))
+            del deleted[digest]["inputs/checksums.json"]
+            self.assertEqual(provenance_problems(deleted), ["missing inputs/checksums.json"])
+            added = json.loads(json.dumps(report))
+            added[digest]["article6.py"] = "0" * 64
+            self.assertEqual(provenance_problems(added), ["extra article6.py"])
+
+    def test_a_substantive_mutation_is_caught_by_the_core_hash_and_not_by_provenance(self):
+        changed = json.loads(json.dumps(self.spectrum))
+        changed["pooled"]["representable"] += 1
+        self.assertEqual(provenance_problems(changed), [])
+        self.assertNotEqual(core_sha256(changed, PROVENANCE), SPECTRUM_V030_CORE_SHA256)
+        schema = json.loads(json.dumps(self.sensitivity))
+        schema["thresholds"]["3/4"]["empty"] += 1
+        self.assertNotEqual(core_sha256(schema, PROVENANCE), SENSITIVITY_V030_CORE_SHA256)
+
+    def test_both_spectrum_layouts_read_under_the_same_analytical_schema(self):
+        historical = {key: value for key, value in self.spectrum.items() if key not in PROVENANCE}
+        historical["local_inputs_sha256"] = SPECTRUM_V030_LOCAL_INPUTS
+        self.assertEqual(provenance.spectrum_inputs(historical), SPECTRUM_V030_LOCAL_INPUTS)
+        self.assertEqual(provenance.spectrum_inputs(self.spectrum), independent_inputs())
+        self.assertEqual((historical["schema"], self.spectrum["schema"]), (1, 1))
+        self.assertEqual(core_sha256(historical, {"local_inputs_sha256"}),
+                         core_sha256(self.spectrum, PROVENANCE))
 
     def test_a_change_to_a_previously_omitted_source_reaches_both_reports(self):
         with tempfile.TemporaryDirectory() as temp:

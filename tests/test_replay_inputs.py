@@ -94,6 +94,24 @@ class OmittedSourceChanges(unittest.TestCase):
         self.assertNotRegex(sources, r"(?m)^\s*(import|from)\s+\.*article6")
 
 
+class SpectrumLayouts(unittest.TestCase):
+    legacy = {"schema": 1, "local_inputs_sha256": {"replay/spectrum.py": "a" * 64}}
+    current = {"schema": 1, "input_sha256": {"replay/spectrum.py": "b" * 64},
+               "input_sha256_convention": provenance.CONVENTION}
+
+    def test_the_reader_selects_exactly_one_layout(self):
+        self.assertEqual(provenance.spectrum_inputs(self.legacy), {"replay/spectrum.py": "a" * 64})
+        self.assertEqual(provenance.spectrum_inputs(self.current), {"replay/spectrum.py": "b" * 64})
+        for report in ({"schema": 1}, {**self.legacy, **self.current}):
+            with self.assertRaises(ValueError):
+                provenance.spectrum_inputs(report)
+
+    def test_the_current_writer_uses_the_current_layout_only(self):
+        fields = provenance.report_fields()
+        self.assertEqual(set(fields), {"input_sha256", "input_sha256_convention"})
+        self.assertEqual(provenance.spectrum_inputs({"schema": 1, **fields}), fields["input_sha256"])
+
+
 class ManifestCoverage(unittest.TestCase):
     """The two input manifests are plain files. Their trust anchor is the repository revision,
     and both reports now record their digests. These checks tie their contents to the code."""

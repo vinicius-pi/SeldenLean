@@ -23,6 +23,20 @@ def input_sha256(paths):
     return {p.resolve().relative_to(ROOT).as_posix(): sha256(p.read_bytes()).hexdigest() for p in paths}
 
 
+def spectrum_inputs(report):
+    """Select the provenance map of a spectrum report in either layout.
+
+    v0.3.0 and v0.3.1 write four files under local_inputs_sha256. Later reports write the full
+    inventory under input_sha256. This only picks the layout. A verifier must still check the
+    expected keys, each digest and the convention, and must not compare the two maps for equality.
+    """
+    current = "input_sha256" in report
+    legacy = "local_inputs_sha256" in report
+    if current == legacy:
+        raise ValueError("expected exactly one spectrum provenance layout")
+    return report["input_sha256" if current else "local_inputs_sha256"]
+
+
 def report_fields():
     """The provenance keys both reports carry. Historical comparisons set exactly these aside."""
     return dict(input_sha256=input_sha256(input_files()), input_sha256_convention=CONVENTION)
