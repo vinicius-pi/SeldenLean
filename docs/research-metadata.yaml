@@ -33,6 +33,11 @@ automation:
       framework: Codex
       tool_setup: Human-directed frontier-model proof development with Lean elaboration and kernel checks.
       prompting_notes: The maintainer specified the legal semantics, target statements and verification conditions.
+    - method: agent
+      models: [claude-opus-5-5, claude-sonnet-5-5]
+      framework: Claude Code
+      tool_setup: Human-directed changes to comparator sandboxing, CI, replay provenance and documentation.
+      prompting_notes: The maintainer set the scope of each change.
   spend_usd: "subscription-based"
   notes: Automated proof drafting, compiler feedback, dependency inspection and reproducibility checks.
 fidelity:
