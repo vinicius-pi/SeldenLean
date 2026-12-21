@@ -39,14 +39,14 @@ So this data shows that readers disagree, and it cannot show how often that cost
 ## Check it
 
 ```sh
-lake build                    # a few seconds, once Lean is installed
-lake test                     # no sorry, and no axiom beyond propext and Quot.sound
-lake exe selden               # computes the numbers in the table above
-lake comparator --paranoid    # the referee that ships with Lean (Linux, needs bubblewrap)
-python3 data/article6.py      # the figures about the 27 readers
+lake build                    # a few seconds
+lake test                     # no sorry, no axiom of choice
+lake exe selden               # the numbers in the table
+lake comparator --paranoid    # Lean's own referee
+python3 data/article6.py      # the 27 readers
 ```
 
-You do not have to read the proofs to trust the results. Read the definitions in [`Selden/Basic.lean`](Selden/Basic.lean) and the statements in [`Challenge.lean`](Challenge.lean), about 220 lines in all. The comparator confirms that the library proves exactly those statements and has six different proof checkers go over the proofs.
+You do not have to read the proofs to trust the results. Read the definitions in [`Selden/Basic.lean`](Selden/Basic.lean) and the statements in [`Challenge.lean`](Challenge.lean), about 220 lines in all. The comparator confirms that the library proves exactly those statements and has six different proof checkers go over the proofs. It runs on Linux and needs [bubblewrap](https://github.com/containers/bubblewrap).
 
 | File | What is in it |
 | --- | --- |
