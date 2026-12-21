@@ -1,17 +1,23 @@
-name = "PrecedentLean"
-defaultTargets = ["PrecedentLean"]
-testDriver = "PrecedentLeanTest"
+name = "SeldenLean"
+version = "0.4.0"
+defaultTargets = ["Selden", "Challenge"]
+testDriver = "SeldenTest"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = true
 
 [[lean_lib]]
-name = "PrecedentLean"
+name = "Selden"
 
 [[lean_lib]]
-name = "PrecedentLeanTest"
-globs = ["PrecedentLeanTest.+"]
+name = "Challenge"
+leanOptions = { warn.sorry = false }
 
-# The optional Blueprint adds 19 modules, including 10 benchmark modules.
-# Its catalogue includes declarations from shared modules. The axiom check
-# applies to the 157-target `{propext, Quot.sound}` portfolio.
 [[lean_lib]]
-name = "Blueprint"
-roots = ["Blueprint.Inventory"]
+name = "SeldenTest"
+
+[[lean_exe]]
+name = "selden"
+root = "Main"

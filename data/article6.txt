@@ -1,0 +1,18 @@
+1497 readings of 695 judgments by 27 people
+
+Do readers disagree?
+  read by all 27 people: 8 judgments
+  different accounts of the facts: 2, 5, 9, 9, 9, 10, 16, 18
+  read by two people or more: 375 judgments
+  everyone recorded the same facts: 64
+
+What do they disagree about?
+  only what the winner had: 267
+  only what the loser had: 10
+  both: 34
+  facts recorded for the winner: 2347
+  facts recorded for the loser: 133
+
+What is the most it could cost to distinguish the judgment on every reading?
+  1 citation: 372 judgments
+  2 citations: 3 judgments
