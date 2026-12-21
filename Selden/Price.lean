@@ -70,7 +70,9 @@ theorem consistent_ofGaps :
 
 variable [DecidableEq A]
 
-/-- On such a record, writing a common ruling is a covering problem about `G` and nothing else. -/
+/-- On such a record, writing a common ruling is a covering problem about `G` and nothing else. With
+`d = 0` it asks for a list of at most `k` elements of `U` that meets every set `G w a`, and any family of
+sets can be `G`. -/
 theorem commonRuling_ofGaps {k d : Nat} :
     (ofGaps readings cases U G).CommonRuling (dispute U) .plaintiff k d ↔
       ∃ (R : List α) (D : List A), R ≠ [] ∧ R ⊆ U ∧ R.length ≤ k ∧ D ⊆ cases ∧ D.length ≤ d ∧

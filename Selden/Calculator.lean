@@ -3,8 +3,9 @@ import Selden.SetAside
 /-!
 # A calculator
 
-`Record.price` works out the shortest common ruling on any concrete record by trying every reason.
-It is slow, and proved correct: `Record.commonRuling_iff_price`.
+`Record.price` works out the shortest common ruling on any concrete record, and
+`Record.commonRuling_iff_price` proves that it is right. It tries every reason, so it is slow. Do not
+expect a fast one: `commonRuling_ofGaps` turns any minimum hitting set problem into this one.
 -/
 
 namespace Selden
