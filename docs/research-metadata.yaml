@@ -1,52 +1,47 @@
 metadata_version: 1
 project:
   name: SeldenLean
-  description: Finite models of precedent, shared ruling and repair games, and executable benchmark applications.
+  description: What it costs an opinion to hold up when the precedents can be read in more than one way.
   authors: ["Vinícius M. Pimenta"]
   responsible_maintainers: ["Vinícius M. Pimenta"]
   license: Apache-2.0
 classification:
-  arxiv: [cs.LO, cs.GT]
-  msc2020: ["03B35", "91A26"]
-capstone_result_and_background_sources:
-  - title: "Uniform Decisions under Ambiguous Precedent: Sharp Restoration Bounds and Information–Commitment Inversion"
-    type: original-proof
-    relationship: other
-    note: "First standalone presentation and formal proof of these six results (extracted from the author's PrecedentLean v2.0 research suite)."
+  arxiv: [cs.LO, cs.AI]
+  msc2020: ["03B35", "05D05"]
+sources:
   - title: Rules and Reasons in the Theory of Precedent
     authors: [John F. Horty]
     id: "doi:10.1017/S1352325211000036"
     type: paper
-    location: "Legal Theory 17(1), 2011, pp. 1–33"
     relationship: background
-    note: The opposing reasons and pairwise consistency test supply the legal model.
-  - title: "The Logic of Precedent: Constraint, Freedom, and Common Law Reasoning"
-    authors: [John F. Horty]
-    location: Cambridge University Press, 2025
-    type: book
+    note: The model of precedent. `Selden.consistent_iff_no_cycle` states the correspondence.
+  - title: A factor-based definition of precedential constraint
+    authors: [John F. Horty, Trevor J. M. Bench-Capon]
+    id: "doi:10.1007/s10506-012-9125-8"
+    type: paper
     relationship: background
-    note: Uses the binary reason model. The book is not the source of the six game and repair theorems.
+  - title: Combining a legal knowledge model with machine learning for reasoning with legal cases
+    authors: [Jack Mumford, Katie Atkinson, Trevor Bench-Capon]
+    id: "doi:10.1145/3594536.3595158"
+    type: paper
+    relationship: data
+    note: Source of data/article6.csv, released under CC0.
 automation:
   methods:
-    - method: agent
+    - versions: up to 0.3.1
       models: [gpt-6.2-astra]
       framework: Codex
-      tool_setup: Human-directed frontier-model proof development with Lean elaboration and kernel checks.
-      prompting_notes: The maintainer specified the legal semantics, target statements and verification conditions.
-    - method: agent
+      use: Proof development and documentation.
+    - versions: up to 0.3.1
       models: [claude-opus-5-5, claude-sonnet-5-5]
       framework: Claude Code
-      tool_setup: Human-directed changes to comparator sandboxing, CI, replay provenance and documentation.
-      prompting_notes: The maintainer set the scope of each change.
-  spend_usd: "subscription-based"
-  notes: Automated proof drafting, compiler feedback, dependency inspection and reproducibility checks.
-fidelity:
-  divergences: >
-    Flat factors have binary polarity. Keys are distinct, aligned record IDs, and a
-    shared deletion removes the same IDs under all readings. Public filings retain
-    their two lists of factors. No court identity, calendar, jurisdictional authority
-    or corpus frequency is inferred. Formal validity does not establish legal authority.
+      use: Comparator sandboxing, CI, data replay and documentation.
+    - versions: "0.4.0"
+      models: [claude-opus-5-6]
+      framework: Claude
+      use: Rewrote the library, the data analysis and the documentation.
+  direction: The maintainer chose the questions and the model, set the scope of each change and answers for the result.
 review:
   status: self-assessed
   reviewers: []
-  notes: Machine-checked proofs. Independent human mathematical and legal review remain open.
+  notes: The proofs are machine-checked. No mathematician or lawyer has reviewed the definitions independently.

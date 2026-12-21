@@ -1,7 +1,8 @@
 cff-version: 1.2.0
-message: "If you use SeldenLean, cite the source revision you used."
-title: "SeldenLean: Reasoning with precedent under multiple readings"
+message: "If you use SeldenLean, please cite the version you used."
+title: "SeldenLean: the price of ambiguous precedent"
 type: software
+version: 0.4.0
 authors:
   - family-names: Pimenta
     given-names: Vinícius M.

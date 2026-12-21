@@ -1,97 +1,78 @@
 # SeldenLean
 
-SeldenLean formalizes, in Lean 4, a two-sided factor model of precedent in which the historical record can have several readings. Its results are hitting-set constructions and finite certificates on purpose-built dockets.
+> For Law we have a measure, know what to trust to.
+>
+> John Selden, *Table Talk*
 
-[Try the five cases](https://seldenlean.tech/#workbench) · [Explore the Article 6 records](https://seldenlean.tech/#article-6) · [Reproduce the checks](#reproduce-the-checks)
+An old case went to the defendant. Two lawyers read the judgment. One says the plaintiff in that case had given notice but had no receipt. The other says she had a receipt but never gave notice. Now the same defense is raised against you, and you have both.
 
-A filing supplies factors for two sides. A ruling chooses a side and cites a nonempty list of supporting factors. Its *width* is the length of that list. A reading is one account of which facts the historical record established. A common ruling must be legal under every reading.
+If you knew which lawyer was right, you could get past the old case with one fact, the one that plaintiff did not have. You don't know, so an opinion in your favor has to cite both. That is the price of one doubt about one old case.
 
-## Core results
+SeldenLean works out how high this price can go, what brings it down, and when asking a court to settle the doubt makes things worse. Everything is proved in Lean 4, in about 1,300 lines that depend on nothing but Lean.
 
-### 1. Sharp restoration frontier
+## Results
 
-[`SharedRepair.Restoration.Sharp.frontier`](PrecedentLean/RestorationSharp.lean#L168-L184) is a parametric Lean theorem. Fix *q* > 0 readings, base width *k* > 0 and *m* ≥ 0. For every deletion budget *d* ≤ *m*, one constructed family and one filing satisfy: a common plaintiff ruling of width *b* exists after *d* shared deletions iff *k* + *q*(*m* − *d*) ≤ *b*. Each of the first *m* deletions saves exactly *q* citations.
+**There is no ceiling.** One old case that can be read in *n* ways can force an opinion to cite *n* facts, where a single fact would do if the right reading were known. ([`one_case`](Selden/Price.lean))
 
-The instance *q* = 2, *k* = 1, *m* = 2 has five past defense wins. Each letter is a factor that distinguishes the new filing from that case under one reading. K1 requires B under the first reading and C under the second, so a common ruling must cite both while K1 stands.
+**Setting cases aside has an exact exchange rate.** Setting aside an old case that could be answered saves at most one citation per reading. Some records reach that limit at every step. This one has five old cases and two readings:
 
-| Reading | K1 | K2 | K3 | K4 | K5 |
-| --- | --- | --- | --- | --- | --- |
-| First | B | D | A | A | A |
-| Second | C | E | A | A | A |
+| Cases set aside | Facts the opinion must cite |
+| :---: | :---: |
+| 0 | 5 |
+| 1 | 3 |
+| 2 | 1 |
 
-A case may be set aside only if the opposing side won it under every reading. The same cases are set aside under both readings. All five are eligible here.
+It matters which cases go. Set aside the wrong two and the opinion still needs five facts. ([`Record.restore`](Selden/SetAside.lean), [`price_list`](Selden/Price.lean), [`loadBearing_iff`](Selden/Gap.lean))
 
-| Maximum cases set aside | Lean witness | Factors still needed | Minimum width |
-| ---: | --- | --- | ---: |
-| 0 | None | A, B, C, D, E | 5 |
-| 1 | K2 | A, B, C | 3 |
-| 2 | K1 and K2 | A | 1 |
+**What readers disagree about matters more than how many there are.** Suppose they agree on what the losing side had in each old case, and argue about anything else, such as why it lost. Then putting a case back never costs more than one citation, with two readings or with two thousand. ([`Record.restore_of_agree`](Selden/SetAside.lean))
 
-The witness column is the edit built by [`edit_upper`](PrecedentLean/RestorationSharp.lean#L96-L97). The last column is the minimum over every choice of cases, which `frontier` proves. [Inspect the construction](PrecedentLean/RestorationSharp.lean#L7-L38).
+**Asking first can lose you the case.** You could bring a small test case, to see which reading the court follows. There is a record with two test cases to choose from. A court that gives one reason at a time has to answer both the same way, for the same reason, and the reason tells you which reading is right. After the first test you can still win your own dispute. After the second you cannot, whatever you cite. The second test included your own facts, and its answer is now a precedent. ([`two_tests`](Selden/TestCase.lean), [`lost_test_binds`](Selden/TestCase.lean))
 
-### 2. Matched probes, opposite commitments
+## Do readers really disagree?
 
-[`StructuralDichotomies.Probe.Matched.matched_commitments`](PrecedentLean/StructuralDichotomies.lean#L985-L1003) is parametric in *n* over one fixed docket gadget. Two first filings admit a bijection between their legal replies that preserves which readings survive. Either filing identifies the reading ([`matching_identifies`](PrecedentLean/StructuralDichotomies.lean#L1005-L1013)). Under width limit *n* + 1, every legal reply to the first filing leaves a legal reply to the next query. Every legal reply to the second rules it out. The reply enters the record, so the two filings carry the same information and leave different options.
+Yes. For a [study published in 2023](https://doi.org/10.1145/3594536.3595158), 27 people annotated judgments of the European Court of Human Rights on the right to a fair trial. All 27 read the same eight judgments. On none of the eight did everyone record the same facts, and one judgment came back in 18 different versions.
 
-### 3. Article 6: zero conflicts, forced errors
+What would that have cost? In this dataset, almost nothing. For 372 of the 375 judgments read by more than one person, no new dispute could need more than one citation to get past the judgment on every reading. For the other three the most is two. The third result above says why. These readers disagreed mostly about what the *winner* had, and that is free. The price depends on what the *loser* had, and hardly anyone wrote that down: 133 facts, against 2,347 for the winner, and none at all in the judgments the State won.
 
-Among 695 annotated European Court of Human Rights Article 6 records, a three-quarter vote cutoff leaves 133 records with no retained factors. Of these, 71 carry one label and 62 the other. A rule that uses only the retained factor sets must give these 133 records the same answer. That accounts for 62 of the 67 minimum in-sample errors at this cutoff. The [conflict test](applications/article6.py#L44-L85) reports zero conflicts, because it requires factors of both signs in both records. These counts come from a Python replay of pinned upstream data, not from Lean. [Reproduce the analysis](applications/README.md)
+So this data shows that readers disagree, and it cannot show how often that costs something. Anyone building a dataset of precedents should record the losing side's facts. The table and a short script are in [`data/`](data/README.md).
 
-## Three tiers
-
-### (a) Parametric Lean theorems
-
-- `Sharp.frontier` and `Probe.Matched.matched_commitments`, above.
-- [`Restoration.restore_width`](PrecedentLean/SharedRestoration.lean#L136-L140): if every active gap is nonempty, an edited common ruling within width *k* and budget *m* becomes an unedited common ruling within width *k* + *qm*, one extra citation per (reading, deleted key).
-- [`Restoration.restoration_iff`](PrecedentLean/SharedRestoration.lean#L158-L162): once some edit is feasible, an unedited common ruling exists iff every active gap is nonempty.
-- [`UniformDeletion.exact_common_width`](PrecedentLean/UniformDeletion.lean#L133-L136): *n* readings that differ at one shared key need common width *n*, and width 1 after that key is deleted.
-- [`StructuralDichotomies.shared_restore`](PrecedentLean/StructuralDichotomies.lean#L249-L275): if the readings agree on the requested side's facts at each key and some unedited common ruling exists, restoring *m* deleted keys costs at most *m* citations, independent of *q*. Its only instance here uses identical readings and takes the conclusion as its finiteness premise. A witness with distinct readings is open.
-- [`inconsistent_iff_pairwise_conflict`](PrecedentLean/ReasonModel.lean#L38-L49): bridge lemma between inconsistency in Horty's priority order and the pairwise conflict test.
-
-### (b) Finite witnesses
-
-Statements about one fixed docket, graph or set of cases.
-
-- [`Probe.partition_inversion`](PrecedentLean/StructuralDichotomies.lean#L796) and [`Probe.domino_two_rounds`](PrecedentLean/StructuralDichotomies.lean#L806), by `decide`: one first filing identifies the reading. The other leaves both readings possible and wins within two rounds at width one.
-- [`Probe.identifying_loses`](PrecedentLean/StructuralDichotomies.lean#L837): on the same docket, after a width-one reply to the identifying filing, no width, horizon or pool of filings guarantees a plaintiff win.
-- [`Graph.triangle_frontier`](PrecedentLean/GraphRepair.lean#L309-L330), by case analysis: on one triangle the minimal (width, deletion budget) pairs are (1, 3), (2, 2) and (3, 0). [`Graph.unsupported_middle`](PrecedentLean/GraphRepair.lean#L332-L336), by `omega`, is the inequality showing that no weights *a* ≥ 0, *b* > 0 make (2, 2) minimize *a*·width + *b*·deletions. Lean does not connect the two statements. This is the standard unsupported efficient point of weighted-sum scalarization.
-- [`EmpiricalSpectrum.mask65600_orbits`](PrecedentLean/EmpiricalSpectrum.lean#L58) and [`mask131075_orbits`](PrecedentLean/EmpiricalSpectrum.lean#L68), by `decide +kernel`: two- and three-slot assignments for the observed relations among two sets of six Article 6 cases. `mask65600_minimum` and `mask131075_minimum` prove that no smaller assignment exists.
-
-### (c) Empirical replay
-
-- [`applications/`](applications/README.md): the Article 6 cutoff sweep and signed-mask minimum errors. The script authenticates four pinned upstream blobs and three bundled inputs before calculating.
-
-## Scope of the checks
-
-- `lake build` builds the default library `PrecedentLean`.
-- `lake test` runs `PrecedentLeanTest`. [`Portfolio.lean`](PrecedentLeanTest/Portfolio.lean) requires the transitive axioms of every target in [`comparator.json`](comparator.json) to lie in {`propext`, `Quot.sound`}. Other declarations, including `required_iff_empty_differences` and `ProceduralBounds.BK19a_ordinary`, use `Classical.choice`.
-- `scripts/compare_statements.py` compares every target with an independently stated signature. The target list includes closed finite checks as well as parametric theorems.
-- The restoration family and the probe gadget are built for their theorems, and the counting is elementary. The results show what the model forces on those dockets.
-- The Article 6 counts describe this sample. They do not measure accuracy on new cases.
-- The optional `Blueprint` library catalogues historical declarations from 19 extra modules, some of which use `Classical.choice`. The default build, the axiom check and the comparator omit it.
-
-## Reproduce the checks
-
-Use the [pinned Lean toolchain](lean-toolchain) and Python 3.11 or later. Run these commands from the repository root. The comparator requires Linux with a working bubblewrap sandbox.
+## Check it
 
 ```sh
-lake build
-lake test
-python scripts/compare_statements.py
+lake build                    # a few seconds, once Lean is installed
+lake test                     # no sorry, and no axiom beyond propext and Quot.sound
+lake exe selden               # computes the numbers in the table above
+lake comparator --paranoid    # the referee that ships with Lean (Linux, needs bubblewrap)
+python3 data/article6.py      # the figures about the 27 readers
 ```
 
-The comparator elaborates the independent signatures in a temporary challenge tree, exports both declaration closures and compares them. Import the library with `import PrecedentLean`. To render the optional catalogue, run `python scripts/build_blueprint.py --output site/SeldenLean` and open `site/SeldenLean/index.html`.
+You do not have to read the proofs to trust the results. Read the definitions in [`Selden/Basic.lean`](Selden/Basic.lean) and the statements in [`Challenge.lean`](Challenge.lean), about 220 lines in all. The comparator confirms that the library proves exactly those statements and has six different proof checkers go over the proofs.
 
-<a id="start-here-six-statement-capstone"></a>
+| File | What is in it |
+| --- | --- |
+| [`Selden/Basic.lean`](Selden/Basic.lean) | Every definition |
+| [`Challenge.lean`](Challenge.lean) | Every main result, on one page, without proofs |
+| [`Selden/Gap.lean`](Selden/Gap.lean) | What a reason has to do, and which old cases matter |
+| [`Selden/SetAside.lean`](Selden/SetAside.lean) | The exchange rate |
+| [`Selden/Price.lean`](Selden/Price.lean) | Records that reach the highest price |
+| [`Selden/TestCase.lean`](Selden/TestCase.lean) | Asking first |
+| [`Selden/Calculator.lean`](Selden/Calculator.lean) | A program that finds the price of any small record, proved correct |
+| [`Selden/Examples.lean`](Selden/Examples.lean) | The two examples from this page |
 
-## Related repository
+There is an interactive version of the five-case example at [seldenlean.tech](https://seldenlean.tech/#workbench).
 
-[`PrecedentLean-Capstone@31aba54`](https://github.com/vinicius-pi/PrecedentLean-Capstone/tree/31aba54) is a separate, frozen repository with six constructions and its own Linux verification receipt. This repository does not re-verify it. Five of the six have counterparts here, listed in the [research notes](docs/research-notes.md). The greedy-selection counterexample is not stated here. [`StructuralDichotomies.mandatory_iff`](PrecedentLean/StructuralDichotomies.lean#L135-L138) states the general condition it instantiates: a ruling's missed keys are eligible for deletion iff the ruling hits the gap of every undeletable key.
+## The model and its limits
 
-## Background and citation
+The model is John Horty's *reason model* of precedent ([2011](https://doi.org/10.1017/S1352325211000036), [2012 with Trevor Bench-Capon](https://doi.org/10.1007/s10506-012-9125-8), [2025](https://doi.org/10.1017/9781009356480)). A case is a list of facts that help the plaintiff, a list of facts that help the defendant, a winner, and the facts the court relied on. A new ruling may go either way as long as it does not contradict an old one. Two rulings for opposite sides contradict each other when each court had before it everything that the other relied on. [`consistent_iff_no_cycle`](Selden/Gap.lean) proves that this is the same as Horty's definition.
 
-The model draws on John F. Horty and Trevor J. M. Bench-Capon's [A factor-based definition of precedential constraint](https://link.springer.com/article/10.1007/s10506-012-9125-8). The [research notes](docs/research-notes.md) give the assumptions behind each construction and the limits of the formalization.
+SeldenLean adds one thing, a record that can be read in several ways, and asks how much a single opinion must cite to hold up on all of them. In related work, [Odekerken, Bex and Prakken](https://doi.org/10.1007/s10506-024-09421-x) ask which outcomes hold up when the facts are uncertain, and [Rigoni](https://doi.org/10.1007/s10506-023-09384-5) models precedents with more than one interpretation.
 
-Vinícius M. Pimenta directs the project. Author-directed AI assistance covered transcription, proof and test development, and documentation.
+Real courts also weigh facts, argue about when two facts are the same, and care which court decided the old case. None of that is modeled here. The records that reach the highest price were built to reach it. The proofs say what follows from the model. They do not say that the model is good law.
 
-[Cite the software](CITATION.cff) · [Apache 2.0](LICENSE) · [Contact](https://seldenlean.tech/#contact)
+## About
+
+Vinícius M. Pimenta directs the project. AI systems wrote most of the Lean code and drafted most of the text under his direction, and [`docs/research-metadata.yaml`](docs/research-metadata.yaml) names them. Lean checks a proof the same way whoever wrote it.
+
+Versions up to [0.3.1](https://github.com/vinicius-pi/SeldenLean/tree/v0.3.1) were a much larger library with many side results. Version 0.4.0 was rewritten around the results on this page.
+
+[How to cite](CITATION.cff) · [Apache 2.0](LICENSE) · [Contact](https://seldenlean.tech/#contact)

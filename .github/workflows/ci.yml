@@ -1,36 +1,31 @@
-name: SeldenLean proof and publication gates
+name: CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: seldenlean-ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Branch protection on main asks for these three checks by name. Rename a job there first.
 jobs:
-  lean-blueprint-links:
+  lean:
     name: Lean 4.35 / 105+157 Blueprint / generated links
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
-      - name: Verify pinned Lean toolchain
-        shell: bash
-        run: test "$(cat lean-toolchain)" = "leanprover/lean4:v4.35.0"
-
-      - name: Build and test public release library
+      - name: Build the library and check its axioms
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
         with:
           auto-config: false
@@ -39,23 +34,48 @@ jobs:
           lint: false
           leanchecker: false
 
-      - name: Verify optional Blueprint and render references
-        shell: bash
-        run: |
-          python3 scripts/build_blueprint.py --output site/SeldenLean
-          for file in index.html portfolio.html reference.css; do
-            test -s "site/SeldenLean/$file"
-          done
+      - name: Print the price tables
+        run: lake exe selden
 
-      - name: Check generated Blueprint links
+      - name: Recompute the figures about the 27 readers
+        run: python3 data/article6.py | diff data/article6.txt -
+
+      - name: Check the links between files
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           lycheeVersion: v0.24.2
-          args: >-
-            --root-dir "$(pwd)" --offline --no-progress --include-fragments=anchor-only
-            site/SeldenLean/index.html site/SeldenLean/portfolio.html
+          args: --root-dir "$(pwd)" --offline --no-progress README.md data/README.md
           fail: true
           failIfEmpty: true
+
+  comparator:
+    name: Native Linux bwrap + Lean 4.35 paranoid comparator
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install the sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          bwrap --unshare-all --ro-bind / / -- /bin/true
+
+      - name: Install Lean
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          leanchecker: false
+          use-github-cache: false
+          use-mathlib-cache: false
+
+      - name: Compare the library with Challenge.lean
+        run: lake comparator --paranoid
 
   secret-scan:
     name: Scan repository history for secrets
