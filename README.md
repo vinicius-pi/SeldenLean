@@ -32,7 +32,9 @@ It matters which cases go. Set aside the wrong two and the opinion still needs f
 
 Yes. For a [study published in 2023](https://doi.org/10.1145/3594536.3595158), 27 people annotated judgments of the European Court of Human Rights on the right to a fair trial. All 27 read the same eight judgments. On none of the eight did everyone record the same facts, and one judgment came back in 18 different versions.
 
-What would that have cost? In this dataset, almost nothing. For 372 of the 375 judgments read by more than one person, no new dispute could need more than one citation to get past the judgment on every reading. For the other three the most is two. The third result above says why. These readers disagreed mostly about what the *winner* had, and that is free. The price depends on what the *loser* had, and hardly anyone wrote that down: 133 facts, against 2,347 for the winner, and none at all in the judgments the State won.
+What would that have cost? In this dataset, hardly ever an extra citation. For 372 of the 375 judgments read by more than one person, any new dispute that can get past the judgment on every reading can do it with one citation. For the other three the most is two. The third result above says why. These readers disagreed mostly about what the *winner* had, and that is free. The price depends on what the *loser* had, and hardly anyone wrote that down: 133 facts, against 2,347 for the winner, and none at all in the judgments the State won.
+
+It can also cost the whole case. In 44 of the 375 the readers disagree about what the loser had. For each of those there is a new dispute that gets past the judgment on one person's reading and cannot on another's, whatever it cites.
 
 So this data shows that readers disagree, and it cannot show how often that costs something. Anyone building a dataset of precedents should record the losing side's facts. The table and a short script are in [`data/`](data/README.md).
 
@@ -46,7 +48,7 @@ lake comparator --paranoid    # Lean's own referee
 python3 data/article6.py      # the 27 readers
 ```
 
-You do not have to read the proofs to trust the results. Read the definitions in [`Selden/Basic.lean`](Selden/Basic.lean) and the statements in [`Challenge.lean`](Challenge.lean), about 220 lines in all. The comparator confirms that the library proves exactly those statements and has six different proof checkers go over the proofs. It runs on Linux and needs [bubblewrap](https://github.com/containers/bubblewrap).
+You do not have to read the proofs to trust the results. Read the definitions in [`Selden/Basic.lean`](Selden/Basic.lean) and the statements in [`Challenge.lean`](Challenge.lean), about 220 lines in all. The comparator confirms that the library proves exactly those statements and has six different proof checkers go over the proofs. It runs on Linux and needs [bubblewrap](https://github.com/containers/bubblewrap). It looks only at the names in [`comparator.json`](comparator.json), and `lake test` fails if a statement on the page is not one of them.
 
 | File | What is in it |
 | --- | --- |
