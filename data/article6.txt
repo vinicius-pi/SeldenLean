@@ -13,6 +13,11 @@ What do they disagree about?
   facts recorded for the winner: 2347
   facts recorded for the loser: 133
 
-What is the most it could cost to distinguish the judgment on every reading?
+What is the most it could cost to distinguish the judgment on every reading, if it can be?
   1 citation: 372 judgments
   2 citations: 3 judgments
+  without the 29 readings that record nothing for the winner: 366 and 3
+
+Can the reading decide whether a new dispute gets past the judgment at all?
+  yes, wherever the readers credit the loser with different facts: 44 judgments
+  without those 29 readings: 43

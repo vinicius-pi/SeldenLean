@@ -41,6 +41,10 @@ def worst_price(had):
     reading iff no reader thinks the loser had everything it cites. The hardest dispute to write for
     is one whose facts no reader credits together, although some reader credits any fewer of them.
     So this is the size of the largest such set of facts.
+
+    That is the price where there is one. A dispute whose facts some reader credits together cannot
+    be won on that reading, whatever it cites. When the readers credit the loser with different facts,
+    there is always a dispute like that which another reading leaves open.
     """
     facts = sorted(set().union(*had))
     together = lambda chosen: any(set(chosen) <= h for h in had)
@@ -64,7 +68,12 @@ def report():
     where = Counter()
     for loser, rs in shared.values():
         where[versions(rs, winner_of[loser]) > 1, versions(rs, loser) > 1] += 1
-    price = Counter(worst_price([r[loser] for r in rs.values()]) for loser, rs in shared.values())
+    # In the model a court always gives a reason, and a reason is made of facts that helped the winner.
+    reasoned = [(loser, {name: r for name, r in rs.items() if r[winner_of[loser]]})
+                for loser, rs in judgments.values()]
+    silent = len(readings) - sum(len(rs) for _, rs in reasoned)
+    had = lambda pairs: [[r[loser] for r in rs.values()] for loser, rs in pairs if len(rs) > 1]
+    price, without = (Counter(map(worst_price, had(pairs))) for pairs in (judgments.values(), reasoned))
 
     print(f"{len(readings)} readings of {len(judgments)} judgments by {len(everyone)} people\n")
     print("Do readers disagree?")
@@ -79,9 +88,15 @@ def report():
     print(f"  both: {where[True, True]}")
     print(f"  facts recorded for the winner: {sum(len(r[winner_of[s]]) for s, r in readings)}")
     print(f"  facts recorded for the loser: {sum(len(r[s]) for s, r in readings)}\n")
-    print("What is the most it could cost to distinguish the judgment on every reading?")
+    print("What is the most it could cost to distinguish the judgment on every reading, if it can be?")
     for citations, count in sorted(price.items()):
         print(f"  {citations} citation{'s' * (citations > 1)}: {count} judgments")
+    print(f"  without the {silent} readings that record nothing for the winner: "
+          + " and ".join(str(count) for _, count in sorted(without.items())) + "\n")
+    print("Can the reading decide whether a new dispute gets past the judgment at all?")
+    print("  yes, wherever the readers credit the loser with different facts: "
+          f"{where[False, True] + where[True, True]} judgments")
+    print(f"  without those {silent} readings: {sum(len(set(sets)) > 1 for sets in had(reasoned))}")
 
 
 def rebuild(clone):
