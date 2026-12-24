@@ -46,7 +46,7 @@ lake comparator --paranoid    # Lean's own referee
 python3 data/article6.py      # the 27 readers
 ```
 
-You do not have to read the proofs to trust the results. Read the definitions in [`Selden/Basic.lean`](Selden/Basic.lean) and the statements in [`Challenge.lean`](Challenge.lean), about 220 lines in all. The comparator confirms that the library proves exactly those statements and has six different proof checkers go over the proofs. It runs on Linux and needs [bubblewrap](https://github.com/containers/bubblewrap).
+You do not have to read the proofs to trust the results. Read the definitions in [`Selden/Basic.lean`](Selden/Basic.lean) and the statements in [`Challenge.lean`](Challenge.lean), about 220 lines in all. The comparator confirms that the library proves exactly those statements and has six different proof checkers go over the proofs. It runs on Linux and needs [bubblewrap](https://github.com/containers/bubblewrap). It looks only at the names in [`comparator.json`](comparator.json), and `lake test` fails if a statement on the page is not one of them.
 
 | File | What is in it |
 | --- | --- |
