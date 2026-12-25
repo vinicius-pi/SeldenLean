@@ -73,7 +73,7 @@ Real courts also weigh facts, argue about when two facts are the same, and care 
 
 ## About
 
-Vinícius M. Pimenta directs the project. AI systems wrote most of the Lean code and drafted most of the text under his direction, and [`docs/research-metadata.yaml`](docs/research-metadata.yaml) names them. Lean checks a proof the same way whoever wrote it.
+Vinícius M. Pimenta · [AI contributions](docs/research-metadata.yaml)
 
 Versions up to [0.3.1](https://github.com/vinicius-pi/SeldenLean/tree/v0.3.1) were a much larger library with many side results. Version 0.4.0 was rewritten around the results on this page.
 

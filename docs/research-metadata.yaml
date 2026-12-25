@@ -40,7 +40,6 @@ automation:
       models: [claude-opus-5-6]
       framework: Claude
       use: Rewrote the library, the data analysis and the documentation.
-  direction: The maintainer chose the questions and the model, set the scope of each change and answers for the result.
 review:
   status: self-assessed
   reviewers: []
